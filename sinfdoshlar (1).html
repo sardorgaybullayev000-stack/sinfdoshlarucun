@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Sinfdoshlar uchun tabrik</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #250e28 0%, #0d0513 68%, #040207 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #fff;
+      user-select: none;
+      touch-action: none;
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      display: block;
+      cursor: pointer;
+    }
+
+    #top-header {
+      position: fixed;
+      top: calc(env(safe-area-inset-top) + 18px);
+      left: 0;
+      right: 0;
+      z-index: 12;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 0 16px;
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+
+    #top-header.hidden {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+
+    .main-heading {
+      font-size: clamp(1.25rem, 4.4vw, 2.5rem);
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: #fff2f8;
+      text-shadow:
+        0 0 12px rgba(255, 195, 225, 0.9),
+        0 0 28px rgba(255, 95, 170, 0.85),
+        0 0 50px rgba(125, 175, 255, 0.45);
+    }
+
+    .sub-heading {
+      margin-top: 6px;
+      font-size: clamp(0.82rem, 2.5vw, 1.05rem);
+      color: rgba(255, 232, 244, 0.92);
+      text-shadow: 0 0 12px rgba(255, 125, 185, 0.6);
+    }
+
+    /* Konvert ochilgandan keyin chiqadigan tiniq yozuv */
+    #crisp-caption {
+      position: fixed;
+      bottom: calc(env(safe-area-inset-bottom) + 56px);
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      z-index: 15;
+      pointer-events: none;
+      max-width: 92vw;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-family: "Georgia", "Times New Roman", serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: clamp(1.05rem, 3.8vw, 1.95rem);
+      letter-spacing: 0.03em;
+      text-align: center;
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+
+    #crisp-caption.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #crisp-caption.boys {
+      color: #f0f9ff;
+      background: rgba(14, 34, 68, 0.62);
+      border: 1px solid rgba(147, 197, 253, 0.45);
+      text-shadow:
+        0 0 10px rgba(125, 211, 252, 0.9),
+        0 0 24px rgba(56, 189, 248, 0.65);
+    }
+
+    #crisp-caption.girls {
+      color: #fff5fa;
+      background: rgba(54, 14, 38, 0.62);
+      border: 1px solid rgba(255, 182, 217, 0.45);
+      text-shadow:
+        0 0 10px rgba(255, 182, 217, 0.9),
+        0 0 24px rgba(255, 79, 154, 0.65);
+    }
+
+    #envelope-picker {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: calc(env(safe-area-inset-top) + 76px) 14px calc(env(safe-area-inset-bottom) + 20px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    #envelope-picker.hidden {
+      opacity: 0;
+      transform: scale(1.03);
+    }
+
+    .picker-row {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      pointer-events: auto;
+    }
+
+    .env-card {
+      background: rgba(22, 12, 30, 0.58);
+      border: 1px solid rgba(255, 210, 235, 0.28);
+      border-radius: 18px;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .env-card:hover, .env-card.selected {
+      transform: translateY(-2px);
+      background: rgba(36, 18, 46, 0.78);
+    }
+
+    .env-card.boys.selected, .env-card.boys:hover {
+      border-color: rgba(125, 200, 255, 0.85);
+      box-shadow: 0 0 22px rgba(80, 170, 255, 0.35);
+    }
+
+    .env-card.girls.selected, .env-card.girls:hover {
+      border-color: rgba(255, 145, 198, 0.85);
+      box-shadow: 0 0 22px rgba(255, 95, 170, 0.35);
+    }
+
+    .card-badge {
+      font-size: clamp(0.95rem, 3.2vw, 1.35rem);
+      font-weight: 800;
+      letter-spacing: 0.05em;
+    }
+
+    .card-badge.boys {
+      color: #cbeaff;
+      text-shadow: 0 0 14px rgba(90, 180, 255, 0.85);
+    }
+
+    .card-badge.girls {
+      color: #ffd6ea;
+      text-shadow: 0 0 14px rgba(255, 105, 175, 0.85);
+    }
+
+    .card-gift {
+      font-size: clamp(0.75rem, 2.3vw, 0.92rem);
+      color: rgba(255, 240, 248, 0.88);
+    }
+
+    .card-action {
+      margin-top: 2px;
+      font-size: clamp(0.7rem, 2vw, 0.82rem);
+      opacity: 0.8;
+    }
+
+    .controls {
+      position: fixed;
+      bottom: calc(env(safe-area-inset-bottom) + 12px);
+      right: 16px;
+      z-index: 20;
+      display: flex;
+      gap: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+    }
+
+    .controls.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .ctrl-btn {
+      padding: 8px 14px;
+      font-size: 0.78rem;
+      color: #fff;
+      background: rgba(255, 105, 170, 0.24);
+      border: 1px solid rgba(255, 200, 225, 0.58);
+      border-radius: 999px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 0 18px rgba(255, 95, 165, 0.35);
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(255, 120, 180, 0.4);
+      transform: translateY(-1px);
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(env(safe-area-inset-top) + 16px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-12px);
+      z-index: 30;
+      padding: 8px 16px;
+      font-size: 0.82rem;
+      color: #fff;
+      background: rgba(35, 12, 28, 0.92);
+      border: 1px solid rgba(255, 185, 215, 0.55);
+      border-radius: 999px;
+      box-shadow: 0 0 20px rgba(255, 95, 165, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 520px) {
+      .picker-row {
+        gap: 8px;
+      }
+      .env-card {
+        padding: 10px 6px;
+        border-radius: 14px;
+      }
+      #crisp-caption {
+        bottom: calc(env(safe-area-inset-bottom) + 58px);
+        white-space: normal;
+        line-height: 1.25;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <div class="toast" id="toast">Havola nusxalandi</div>
+
+  <div id="top-header">
+    <div class="main-heading">SİNFDOSHLAR UCHUN</div>
+    <div class="sub-heading" id="subHeading">1-konvert: Bolalar (2 ta Paypoq) • 2-konvert: Qizlar (Atirgul)</div>
+  </div>
+
+  <div id="crisp-caption" class="boys">Sinfdosh bolalar uchun • 2 ta paypoq</div>
+
+  <div id="envelope-picker">
+    <div class="picker-row">
+      <div class="env-card boys selected" id="cardBoys">
+        <div class="card-badge boys">1-KONVERT • BOLALAR</div>
+        <div class="card-gift">Ochilsa: 2 ta Paypoq</div>
+        <div class="card-action">Tanlash / Ochish uchun bosing</div>
+      </div>
+      <div class="env-card girls" id="cardGirls">
+        <div class="card-badge girls">2-KONVERT • QIZLAR</div>
+        <div class="card-gift">Ochilsa: Atirgul</div>
+        <div class="card-action">Tanlash / Ochish uchun bosing</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls" id="controls">
+    <button class="ctrl-btn" id="shareBtn">Ulashish</button>
+    <button class="ctrl-btn" id="replayBtn">Qayta ko‘rish</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("scene");
+    const ctx = canvas.getContext("2d");
+    const topHeader = document.getElementById("top-header");
+    const subHeading = document.getElementById("subHeading");
+    const crispCaption = document.getElementById("crisp-caption");
+    const envelopePicker = document.getElementById("envelope-picker");
+    const cardBoys = document.getElementById("cardBoys");
+    const cardGirls = document.getElementById("cardGirls");
+    const controls = document.getElementById("controls");
+    const replayBtn = document.getElementById("replayBtn");
+    const shareBtn = document.getElementById("shareBtn");
+    const toast = document.getElementById("toast");
+
+    let width = 0;
+    let height = 0;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    // selectedEnvelope: "boys" (1-konvert -> 2 ta paypoq) yoki "girls" (2-konvert -> atirgul)
+    let selectedEnvelope = "boys";
+    let stage = "envelope"; // "envelope" | "opening" | "vortex" | "gift"
+    let stageTime = 0;
+    let flapOpenProgress = 0;
+    let lastTimestamp = performance.now();
+
+    let envGeoms = {
+      boys: { cx: 0, cy: 0, w: 0, h: 0, left: 0, right: 0, top: 0, bottom: 0, flapTipY: 0 },
+      girls: { cx: 0, cy: 0, w: 0, h: 0, left: 0, right: 0, top: 0, bottom: 0, flapTipY: 0 }
+    };
+
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth < 600;
+    const PARTICLE_COUNT = isMobile ? 3000 : 4200;
+    const particles = [];
+    const dustParticles = [];
+
+    const touchRays = [];
+    const touchSparks = [];
+    const pointer = {
+      x: -9999,
+      y: -9999,
+      active: false,
+      lastTrailTime: 0
+    };
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function updateCardsUI() {
+      cardBoys.classList.toggle("selected", selectedEnvelope === "boys");
+      cardGirls.classList.toggle("selected", selectedEnvelope === "girls");
+      if (selectedEnvelope === "boys") {
+        subHeading.textContent = "1-konvert tanlangan: Bolalar uchun 2 ta Paypoq";
+        crispCaption.textContent = "Sinfdosh bolalar uchun • 2 ta paypoq";
+        crispCaption.className = selectedEnvelope === "boys" ? "boys" : "girls";
+      } else {
+        subHeading.textContent = "2-konvert tanlangan: Qizlar uchun Atirgul";
+        crispCaption.textContent = "Sinfdosh qizlar uchun • Atirgul";
+        crispCaption.className = "girls";
+      }
+      if (stage === "gift") {
+        crispCaption.classList.add("visible");
+      }
+    }
+
+    function resize() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      buildStageTargets();
+    }
+
+    function initDust() {
+      dustParticles.length = 0;
+      const count = isMobile ? 120 : 210;
+      for (let i = 0; i < count; i++) {
+        dustParticles.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: Math.random() * 2.0 + 0.5,
+          vx: (Math.random() - 0.5) * 0.28,
+          vy: (Math.random() - 0.5) * 0.28,
+          alpha: Math.random() * 0.7 + 0.25,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    function spawnTouchRays(x, y, burstCount = 16, speedBoost = 1) {
+      const rayPalette = selectedEnvelope === "boys"
+        ? ["#ffffff", "#d8f0ff", "#7cc6ff", "#38bdf8", "#ffe8a3"]
+        : ["#ffffff", "#ffd6ea", "#ff7eb8", "#ff4794", "#ffe8a3"];
+
+      for (let i = 0; i < burstCount; i++) {
+        const angle = (Math.PI * 2 * i) / burstCount + (Math.random() - 0.5) * 0.35;
+        const speed = (230 + Math.random() * 400) * speedBoost;
+        const len = 36 + Math.random() * 72 * speedBoost;
+
+        touchRays.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          len,
+          width: Math.random() * 2.0 + 1.0,
+          life: 1,
+          decay: 1.55 + Math.random() * 1.1,
+          color: rayPalette[i % rayPalette.length]
+        });
+      }
+
+      const sparkCount = Math.floor(burstCount * 1.3);
+      for (let s = 0; s < sparkCount; s++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = (90 + Math.random() * 320) * speedBoost;
+        touchSparks.push({
+          x: x + (Math.random() - 0.5) * 12,
+          y: y + (Math.random() - 0.5) * 12,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          r: Math.random() * 2.3 + 0.9,
+          life: 1,
+          decay: 1.3 + Math.random() * 1.2,
+          color: rayPalette[s % rayPalette.length]
+        });
+      }
+
+      if (touchRays.length > 220) touchRays.splice(0, touchRays.length - 220);
+      if (touchSparks.length > 320) touchSparks.splice(0, touchSparks.length - 320);
+    }
+
+    function sampleSingleEnvelope(count, cx, cy, envW, envH, theme) {
+      const left = cx - envW * 0.5;
+      const right = cx + envW * 0.5;
+      const top = cy - envH * 0.5;
+      const bottom = cy + envH * 0.5;
+      const flapTipY = top + envH * 0.52;
+
+      const geom = { cx, cy, w: envW, h: envH, left, right, top, bottom, flapTipY };
+      const pts = [];
+
+      const palette = theme === "boys"
+        ? {
+            topEdge: "#d6eeff",
+            sideEdge: "#7ec4ff",
+            bottomEdge: "#b8e0ff",
+            innerFold: "#58a6ff",
+            flapEdge: "#eef8ff",
+            flapFillA: "#93d0ff",
+            flapFillB: "#60b2ff",
+            letterA: "#ffffff",
+            letterB: "#cdeaff"
+          }
+        : {
+            topEdge: "#ffd4e8",
+            sideEdge: "#ff9ac7",
+            bottomEdge: "#ffc4de",
+            innerFold: "#ff78b4",
+            flapEdge: "#fff0f7",
+            flapFillA: "#ffb3d5",
+            flapFillB: "#ff8ec0",
+            letterA: "#ffffff",
+            letterB: "#ffd9ea"
+          };
+
+      function addLine(x1, y1, x2, y2, n, color, role = "body") {
+        for (let i = 0; i < n; i++) {
+          const t = n <= 1 ? 0.5 : i / (n - 1);
+          const px = x1 + (x2 - x1) * t + (Math.random() - 0.5) * 2.2;
+          const py = y1 + (y2 - y1) * t + (Math.random() - 0.5) * 2.2;
+          const relY = role === "flap" ? (py - top) / Math.max(1, flapTipY - top) : 0;
+          pts.push({
+            x: px, y: py, color, role,
+            flapRelY: Math.max(0, Math.min(1, relY)),
+            bright: true
+          });
+        }
+      }
+
+      addLine(left, top, right, top, 190, palette.topEdge, "body");
+      addLine(right, top, right, bottom, 150, palette.sideEdge, "body");
+      addLine(right, bottom, left, bottom, 190, palette.bottomEdge, "body");
+      addLine(left, bottom, left, top, 150, palette.sideEdge, "body");
+
+      addLine(left, bottom, cx - envW * 0.14, flapTipY - envH * 0.04, 125, palette.innerFold, "body");
+      addLine(right, bottom, cx + envW * 0.14, flapTipY - envH * 0.04, 125, palette.innerFold, "body");
+      addLine(cx - envW * 0.14, flapTipY - envH * 0.04, cx + envW * 0.14, flapTipY - envH * 0.04, 80, palette.sideEdge, "body");
+
+      addLine(left, top, cx, flapTipY, 180, palette.flapEdge, "flap");
+      addLine(cx, flapTipY, right, top, 180, palette.flapEdge, "flap");
+
+      for (let k = 0; k < 220; k++) {
+        const u = Math.random();
+        const v = Math.random() * (1 - u);
+        const px = left * u + right * v + cx * (1 - u - v);
+        const py = top * u + top * v + flapTipY * (1 - u - v);
+        pts.push({
+          x: px, y: py,
+          color: k % 2 === 0 ? palette.flapFillA : palette.flapFillB,
+          role: "flap",
+          flapRelY: Math.max(0, Math.min(1, (py - top) / Math.max(1, flapTipY - top))),
+          bright: k % 5 === 0
+        });
+      }
+
+      const letterCount = 320;
+      const letterW = envW * 0.76;
+      const letterH = envH * 0.65;
+      for (let i = 0; i < letterCount; i++) {
+        pts.push({
+          x: cx + (Math.random() - 0.5) * letterW,
+          y: cy + (Math.random() - 0.5) * letterH,
+          color: Math.random() > 0.3 ? palette.letterA : palette.letterB,
+          role: "letter",
+          flapRelY: 0,
+          bright: true
+        });
+      }
+
+      while (pts.length < count) {
+        pts.push({
+          x: left + Math.random() * envW,
+          y: top + Math.random() * envH,
+          color: Math.random() > 0.5 ? palette.sideEdge : palette.topEdge,
+          role: "body",
+          flapRelY: 0,
+          bright: false
+        });
+      }
+
+      return { geom, pts: pts.slice(0, count) };
+    }
+
+    function sampleDualEnvelopesPoints(count) {
+      const half = Math.floor(count / 2);
+      const isNarrow = width < 640;
+
+      let boysCx, boysCy, girlsCx, girlsCy, envW, envH;
+
+      if (isNarrow) {
+        envW = Math.min(width * 0.74, 340);
+        envH = Math.min(height * 0.21, envW * 0.58);
+        boysCx = width * 0.5;
+        boysCy = height * 0.33;
+        girlsCx = width * 0.5;
+        girlsCy = height * 0.58;
+      } else {
+        envW = Math.min(width * 0.40, 420);
+        envH = Math.min(height * 0.36, envW * 0.62);
+        boysCx = width * 0.27;
+        boysCy = height * 0.47;
+        girlsCx = width * 0.73;
+        girlsCy = height * 0.47;
+      }
+
+      const boysData = sampleSingleEnvelope(half, boysCx, boysCy, envW, envH, "boys");
+      const girlsData = sampleSingleEnvelope(count - half, girlsCx, girlsCy, envW, envH, "girls");
+
+      envGeoms.boys = boysData.geom;
+      envGeoms.girls = girlsData.geom;
+
+      const combined = [];
+      for (let i = 0; i < half; i++) {
+        combined.push({ ...boysData.pts[i], group: "boys" });
+      }
+      for (let i = 0; i < girlsData.pts.length; i++) {
+        combined.push({ ...girlsData.pts[i], group: "girls" });
+      }
+      return combined;
+    }
+
+    function sampleVortexPoints(count, theme) {
+      const cx = width * 0.5;
+      const cy = height * 0.46;
+      const baseR = Math.min(width, height) * 0.25;
+      const pts = [];
+
+      const palette = theme === "boys"
+        ? ["#38bdf8", "#7dd3fc", "#bae6fd", "#ffffff", "#60a5fa"]
+        : ["#ff3b8b", "#ff75b2", "#ffb3d5", "#ffffff", "#f43f8e"];
+
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const ringBand = Math.pow(Math.random(), 0.68) * (baseR * 0.46);
+        const r = baseR * 0.48 + ringBand;
+        const tiltY = 0.46 + (Math.random() - 0.5) * 0.14;
+
+        pts.push({
+          x: cx + Math.cos(angle) * r,
+          y: cy + Math.sin(angle) * r * tiltY,
+          angle, radius: r, tiltY,
+          color: palette[i % palette.length],
+          bright: i % 3 === 0
+        });
+      }
+      return pts;
+    }
+
+    // Bitta tabiiy shaklli paypoq nuqtalarini yaratish (qo'nj + yumaloq tovon + oyoq qismi + yumaloq burun)
+    function buildSingleRealisticSock(sockCount, centerX, centerY, scale, flipDir, bodyPal, accentPal, stripePal) {
+      const pts = [];
+      // Paypoq koordinatalari lokal tizimda (flipDir = +1 o'ngga qaratilgan, -1 chapga qaratilgan)
+      const cuffTop = -scale * 0.78;
+      const cuffH = scale * 0.22;
+      const legBottom = scale * 0.05;
+      const legHalfW = scale * 0.24;
+      const footBottom = scale * 0.52;
+      const toeCenterX = flipDir * (scale * 0.56);
+      const toeCenterY = scale * 0.28;
+      const toeRx = scale * 0.24;
+      const toeRy = scale * 0.24;
+      const heelCenterX = flipDir * (legHalfW * 0.15);
+      const heelCenterY = scale * 0.12;
+      const heelR = scale * 0.23;
+
+      for (let i = 0; i < sockCount; i++) {
+        const u = Math.random();
+        const v = Math.random();
+        let lx = 0;
+        let ly = 0;
+        let color = bodyPal[i % bodyPal.length];
+        let bright = false;
+
+        if (u < 0.16) {
+          // 1. Rezinkali manjet (cuff) — oq/och rangli chiziqlar bilan
+          lx = (v - 0.5) * 2 * legHalfW;
+          ly = cuffTop + Math.random() * cuffH;
+          const ribIdx = Math.floor(((ly - cuffTop) / cuffH) * 5);
+          color = ribIdx % 2 === 0 ? accentPal[0] : accentPal[1];
+          bright = Math.abs(v - 0.5) > 0.85 || ribIdx % 2 === 0;
+        } else if (u < 0.56) {
+          // 2. Qo'nj qismi (leg) — 2 ta bezak chiziq bilan
+          lx = (v - 0.5) * 2 * legHalfW;
+          ly = (cuffTop + cuffH) + Math.random() * (legBottom - (cuffTop + cuffH));
+          const normY = (ly - (cuffTop + cuffH)) / Math.max(1, legBottom - (cuffTop + cuffH));
+          if ((normY > 0.22 && normY < 0.30) || (normY > 0.36 && normY < 0.42)) {
+            color = stripePal[i % stripePal.length];
+            bright = true;
+          } else {
+            color = bodyPal[i % bodyPal.length];
+            bright = Math.abs(v - 0.5) > 0.86;
+          }
+        } else if (u < 0.74) {
+          // 3. Tovon (heel) — yarim doira bo'rtma
+          const ang = -Math.PI * 0.5 + Math.random() * Math.PI;
+          const rad = Math.sqrt(Math.random()) * heelR;
+          lx = heelCenterX - flipDir * Math.cos(ang) * rad * 0.65;
+          ly = heelCenterY + Math.sin(ang) * rad;
+          color = stripePal[i % stripePal.length];
+          bright = rad > heelR * 0.72;
+        } else if (u < 0.90) {
+          // 4. Oyoq qismi (foot)
+          const footStartX = -legHalfW;
+          const footEndX = toeCenterX;
+          lx = footStartX + Math.random() * (footEndX - footStartX);
+          const topEdgeY = legBottom - scale * 0.44;
+          ly = topEdgeY + Math.random() * (footBottom - topEdgeY);
+          color = bodyPal[i % bodyPal.length];
+          bright = Math.random() < 0.14;
+        } else {
+          // 5. Paypoq uchi (toe) — yumaloq burun
+          const ang = Math.random() * Math.PI * 2;
+          const rad = Math.sqrt(Math.random());
+          lx = toeCenterX + Math.cos(ang) * toeRx * rad;
+          ly = toeCenterY + Math.sin(ang) * toeRy * rad;
+          color = stripePal[i % stripePal.length];
+          bright = rad > 0.78;
+        }
+
+        const wx = centerX + flipDir * lx + (Math.random() - 0.5) * 1.8;
+        const wy = centerY + ly + (Math.random() - 0.5) * 1.8;
+
+        pts.push({
+          x: wx,
+          y: wy,
+          color,
+          bright
+        });
+      }
+
+      return pts;
+    }
+
+    // 1-konvert ochilganda hosil bo'ladigan 2 TA CHIROYLI PAYPOQ
+    function sampleTwoSocksPoints(count) {
+      const minDim = Math.min(width, height);
+      const isNarrow = width < 560;
+      const scale = minDim * (isNarrow ? 0.195 : 0.185);
+      const centerY = height * 0.40;
+
+      const leftCx = width * (isNarrow ? 0.28 : 0.34);
+      const rightCx = width * (isNarrow ? 0.72 : 0.66);
+
+      const half = Math.floor(count / 2);
+
+      const sock1 = buildSingleRealisticSock(
+        half,
+        leftCx,
+        centerY,
+        scale,
+        1,
+        ["#2563eb", "#3b82f6", "#60a5fa", "#1d4ed8"],
+        ["#ffffff", "#e0f2fe"],
+        ["#fbbf24", "#38bdf8", "#fef08a"]
+      );
+
+      const sock2 = buildSingleRealisticSock(
+        count - half,
+        rightCx,
+        centerY,
+        scale,
+        -1,
+        ["#0284c7", "#0ea5e9", "#38bdf8", "#2563eb"],
+        ["#ffffff", "#bae6fd"],
+        ["#f59e0b", "#7dd3fc", "#fde68a"]
+      );
+
+      return sock1.concat(sock2).slice(0, count);
+    }
+
+    // 2-konvert ochilganda hosil bo'ladigan Atirgul shakli
+    function sampleRosePoints(count) {
+      const cx = width * 0.5;
+      const minDim = Math.min(width, height);
+      const roseCenterY = height * 0.335;
+      const scale = minDim * (width < 500 ? 0.29 : 0.255);
+      const pts = [];
+
+      const petalCount = Math.floor(count * 0.75);
+      const layers = [
+        { rMin: 0.0,  rMax: 0.22, petals: 3, heightLift: 0.36, colors: ["#9f1239", "#e11d48", "#fb7185"] },
+        { rMin: 0.18, rMax: 0.40, petals: 5, heightLift: 0.27, colors: ["#be123c", "#f43f5e", "#fda4af"] },
+        { rMin: 0.36, rMax: 0.60, petals: 6, heightLift: 0.18, colors: ["#e11d48", "#fb7185", "#fecdd3"] },
+        { rMin: 0.56, rMax: 0.80, petals: 7, heightLift: 0.08, colors: ["#f43f5e", "#fda4af", "#ffe4e6"] },
+        { rMin: 0.76, rMax: 0.98, petals: 8, heightLift: -0.01, colors: ["#fb7185", "#fecdd3", "#fff1f2"] },
+        { rMin: 0.94, rMax: 1.12, petals: 9, heightLift: -0.09, colors: ["#fda4af", "#ffe4e6", "#ffffff"] }
+      ];
+
+      for (let i = 0; i < petalCount; i++) {
+        const layerIdx = i % layers.length;
+        const L = layers[layerIdx];
+        const u = Math.random();
+        const theta = Math.random() * Math.PI * 2;
+
+        const petalWave = Math.sin(theta * L.petals + layerIdx * 1.15);
+        const cupFold = 0.8 + 0.24 * petalWave;
+        const rimHighlight = u > 0.76 || Math.abs(petalWave) > 0.92;
+        const radial = (L.rMin + (L.rMax - L.rMin) * Math.pow(u, 0.72)) * scale * cupFold;
+
+        const px = cx + Math.cos(theta) * radial;
+        const py =
+          roseCenterY +
+          Math.sin(theta) * radial * 0.75 -
+          L.heightLift * scale +
+          Math.pow(u, 2.1) * scale * 0.14 -
+          Math.max(0, petalWave) * scale * 0.035;
+
+        let color = L.colors[i % L.colors.length];
+        if (rimHighlight && layerIdx >= 2) {
+          color = Math.random() > 0.42 ? "#ffffff" : "#ffd6e8";
+        } else if (rimHighlight && layerIdx < 2) {
+          color = "#ffc2dc";
+        }
+
+        pts.push({
+          x: px + (Math.random() - 0.5) * 2.1,
+          y: py + (Math.random() - 0.5) * 2.1,
+          color,
+          bright: rimHighlight
+        });
+      }
+
+      const foliageCount = count - petalCount;
+      const stemTopY = roseCenterY + scale * 0.55;
+      const stemBottomY = roseCenterY + scale * 1.48;
+
+      for (let i = 0; i < foliageCount; i++) {
+        const r = i / foliageCount;
+        if (r < 0.16) {
+          const sIdx = i % 5;
+          const dir = [-1.25, -0.62, 0, 0.62, 1.25][sIdx];
+          const t = Math.random();
+          const sx = cx + dir * t * scale * 0.42;
+          const sy = stemTopY - scale * 0.06 + Math.pow(t, 1.35) * scale * 0.23;
+          pts.push({
+            x: sx + (Math.random() - 0.5) * 2.5,
+            y: sy + (Math.random() - 0.5) * 2.5,
+            color: Math.random() > 0.3 ? "#22c55e" : "#86efac",
+            bright: true
+          });
+        } else if (r < 0.52) {
+          const t = (r - 0.16) / 0.36;
+          const curveX = Math.sin(t * Math.PI * 1.15) * (scale * 0.065);
+          const sx = cx + curveX;
+          const sy = stemTopY + (stemBottomY - stemTopY) * t;
+          pts.push({
+            x: sx + (Math.random() - 0.5) * 3.6,
+            y: sy + (Math.random() - 0.5) * 2.0,
+            color: Math.random() > 0.3 ? "#22c55e" : "#4ade80",
+            bright: false
+          });
+        } else if (r < 0.76) {
+          const t = (r - 0.52) / 0.24;
+          const u = Math.random();
+          const leafLen = scale * 0.50;
+          const leafWidth = Math.sin(t * Math.PI) * (scale * 0.17);
+          const lx = cx - t * leafLen;
+          const ly = stemTopY + scale * 0.41 - Math.sin(t * Math.PI * 0.85) * (scale * 0.15) + (u - 0.5) * 2 * leafWidth;
+          const isVein = Math.abs(u - 0.5) < 0.09;
+          pts.push({
+            x: lx + (Math.random() - 0.5) * 2.2,
+            y: ly + (Math.random() - 0.5) * 2.2,
+            color: isVein ? "#bbf7d0" : Math.random() > 0.35 ? "#22c55e" : "#4ade80",
+            bright: isVein
+          });
+        } else {
+          const t = (r - 0.76) / 0.24;
+          const u = Math.random();
+          const leafLen = scale * 0.52;
+          const leafWidth = Math.sin(t * Math.PI) * (scale * 0.17);
+          const rx = cx + t * leafLen;
+          const ry = stemTopY + scale * 0.56 - Math.sin(t * Math.PI * 0.85) * (scale * 0.15) + (u - 0.5) * 2 * leafWidth;
+          const isVein = Math.abs(u - 0.5) < 0.09;
+          pts.push({
+            x: rx + (Math.random() - 0.5) * 2.2,
+            y: ry + (Math.random() - 0.5) * 2.2,
+            color: isVein ? "#bbf7d0" : Math.random() > 0.35 ? "#22c55e" : "#4ade80",
+            bright: isVein
+          });
+        }
+      }
+
+      return pts.slice(0, count);
+    }
+
+    function buildStageTargets() {
+      const dualPts = sampleDualEnvelopesPoints(PARTICLE_COUNT);
+      const vortexPts = sampleVortexPoints(PARTICLE_COUNT, selectedEnvelope);
+      const giftPts = selectedEnvelope === "boys"
+        ? sampleTwoSocksPoints(PARTICLE_COUNT)
+        : sampleRosePoints(PARTICLE_COUNT);
+
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        const p = particles[i];
+        p.targets.envelope = dualPts[i];
+        p.targets.vortex = vortexPts[i];
+        p.targets.gift = giftPts[i];
+      }
+    }
+
+    function initParticles() {
+      particles.length = 0;
+      const initialPts = sampleDualEnvelopesPoints(PARTICLE_COUNT);
+
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        particles.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: 0, vy: 0,
+          size: Math.random() * 1.85 + 0.75,
+          alpha: Math.random() * 0.68 + 0.32,
+          phase: Math.random() * Math.PI * 2,
+          color: initialPts[i].color,
+          bright: initialPts[i].bright,
+          targets: { envelope: initialPts[i], vortex: null, gift: null }
+        });
+      }
+      buildStageTargets();
+    }
+
+    function selectAndOpenEnvelope(choice) {
+      selectedEnvelope = choice;
+      updateCardsUI();
+      buildStageTargets();
+      if (stage === "envelope") {
+        stage = "opening";
+        stageTime = 0;
+        flapOpenProgress = 0;
+        topHeader.classList.add("hidden");
+        envelopePicker.classList.add("hidden");
+        crispCaption.classList.remove("visible");
+      }
+    }
+
+    function resetExperience() {
+      stage = "envelope";
+      stageTime = 0;
+      flapOpenProgress = 0;
+      controls.classList.remove("visible");
+      crispCaption.classList.remove("visible");
+      topHeader.classList.remove("hidden");
+      envelopePicker.classList.remove("hidden");
+      updateCardsUI();
+      buildStageTargets();
+    }
+
+    async function shareExperience() {
+      const shareUrl = window.location.href;
+      const shareData = {
+        title: "Sinfdoshlar uchun tabrik",
+        text: "1-konvert: Bolalar (2 ta Paypoq), 2-konvert: Qizlar (Atirgul)",
+        url: shareUrl
+      };
+
+      try {
+        if (navigator.share) {
+          await navigator.share(shareData);
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(shareUrl);
+          showToast("Havola nusxalandi");
+        } else {
+          showToast("Brauzer manzil satridan havolani nusxalang");
+        }
+      } catch (_) {}
+    }
+
+    function detectEnvelopeAtPoint(x, y) {
+      const b = envGeoms.boys;
+      const g = envGeoms.girls;
+      const pad = 28;
+      if (x >= b.left - pad && x <= b.right + pad && y >= b.top - pad && y <= b.bottom + pad) {
+        return "boys";
+      }
+      if (x >= g.left - pad && x <= g.right + pad && y >= g.top - pad && y <= g.bottom + pad) {
+        return "girls";
+      }
+      return null;
+    }
+
+    function handlePointerDown(e) {
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      pointer.x = x;
+      pointer.y = y;
+      pointer.active = true;
+
+      spawnTouchRays(x, y, isMobile ? 15 : 20, 1.1);
+
+      if (stage === "envelope") {
+        const hit = detectEnvelopeAtPoint(x, y);
+        if (hit) {
+          selectAndOpenEnvelope(hit);
+        } else {
+          selectedEnvelope = selectedEnvelope === "boys" ? "girls" : "boys";
+          updateCardsUI();
+          buildStageTargets();
+        }
+      }
+    }
+
+    function handlePointerMove(e) {
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      pointer.x = x;
+      pointer.y = y;
+      pointer.active = true;
+
+      const now = performance.now();
+      if (now - pointer.lastTrailTime > (isMobile ? 70 : 55)) {
+        pointer.lastTrailTime = now;
+        spawnTouchRays(x, y, isMobile ? 4 : 6, 0.7);
+      }
+    }
+
+    function handlePointerUp() {
+      pointer.active = false;
+    }
+
+    cardBoys.addEventListener("click", (e) => {
+      e.stopPropagation();
+      selectAndOpenEnvelope("boys");
+    });
+
+    cardGirls.addEventListener("click", (e) => {
+      e.stopPropagation();
+      selectAndOpenEnvelope("girls");
+    });
+
+    canvas.addEventListener("pointerdown", handlePointerDown);
+    canvas.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", handlePointerUp);
+    window.addEventListener("pointercancel", handlePointerUp);
+
+    replayBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      resetExperience();
+    });
+
+    shareBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      shareExperience();
+    });
+
+    window.addEventListener("resize", resize);
+
+    function updateStageFlow(dt) {
+      stageTime += dt;
+      if (stage === "opening") {
+        flapOpenProgress = Math.min(1, stageTime / 1.1);
+        if (stageTime >= 1.55) {
+          stage = "vortex";
+          stageTime = 0;
+        }
+      } else if (stage === "vortex") {
+        if (stageTime >= 1.8) {
+          stage = "gift";
+          stageTime = 0;
+          controls.classList.add("visible");
+          crispCaption.classList.add("visible");
+        }
+      }
+    }
+
+    function updateTouchEffects(dt) {
+      for (let i = touchRays.length - 1; i >= 0; i--) {
+        const r = touchRays[i];
+        r.x += r.vx * dt;
+        r.y += r.vy * dt;
+        r.vx *= Math.exp(-3.2 * dt);
+        r.vy *= Math.exp(-3.2 * dt);
+        r.len *= Math.exp(-1.4 * dt);
+        r.life -= r.decay * dt;
+        if (r.life <= 0) touchRays.splice(i, 1);
+      }
+
+      for (let i = touchSparks.length - 1; i >= 0; i--) {
+        const s = touchSparks[i];
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        s.vx *= Math.exp(-2.8 * dt);
+        s.vy *= Math.exp(-2.8 * dt);
+        s.life -= s.decay * dt;
+        if (s.life <= 0) touchSparks.splice(i, 1);
+      }
+    }
+
+    function updateParticles(dt, nowSec) {
+      const spring = stage === "opening" ? 7.5 : 5.6;
+      const damping = Math.exp(-6.5 * dt);
+
+      const easeOpen = 1 - Math.pow(1 - flapOpenProgress, 3);
+      const flapAngle = easeOpen * Math.PI;
+      const cosFlap = Math.cos(flapAngle);
+      const sinFlap = Math.sin(flapAngle);
+
+      const giftBreath = stage === "gift" ? 1 + Math.sin(nowSec * 2.2) * 0.02 : 1;
+      const repelRadius = isMobile ? 90 : 110;
+      const repelStrength = 185;
+
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        const p = particles[i];
+        let tx = p.x;
+        let ty = p.y;
+        let targetColor = p.color;
+        let isBright = false;
+
+        if (stage === "envelope" || stage === "opening") {
+          const t = p.targets.envelope;
+          targetColor = t.color;
+          isBright = t.bright;
+
+          const geom = t.group === "boys" ? envGeoms.boys : envGeoms.girls;
+          const isChosenGroup = stage === "opening" && t.group === selectedEnvelope;
+
+          if (isChosenGroup && t.role === "flap") {
+            const dy = t.y - geom.top;
+            const rotatedY = geom.top + dy * cosFlap;
+            const perspectiveScale = 1 + sinFlap * 0.08 * t.flapRelY;
+            const rotatedX = geom.cx + (t.x - geom.cx) * perspectiveScale;
+            tx = rotatedX + Math.cos(nowSec * 1.6 + p.phase) * 1.4;
+            ty = rotatedY + Math.sin(nowSec * 1.8 + p.phase) * 1.4;
+          } else if (isChosenGroup && t.role === "letter") {
+            const lift = easeOpen * (geom.h * 0.65);
+            tx = t.x + Math.cos(nowSec * 2.0 + p.phase) * 1.8;
+            ty = t.y - lift + Math.sin(nowSec * 2.2 + p.phase) * 1.8;
+            if (easeOpen > 0.25) {
+              targetColor = "#ffffff";
+              isBright = true;
+            }
+          } else {
+            const hoverLift = t.group === selectedEnvelope && stage === "envelope" ? -4 : 0;
+            tx = t.x + Math.cos(nowSec * 1.5 + p.phase) * 1.6;
+            ty = t.y + hoverLift + Math.sin(nowSec * 1.7 + p.phase) * 1.6;
+          }
+        } else if (stage === "vortex") {
+          const v = p.targets.vortex;
+          const rotAngle = v.angle + nowSec * 2.1;
+          tx = width * 0.5 + Math.cos(rotAngle) * v.radius;
+          ty = height * 0.46 + Math.sin(rotAngle) * v.radius * v.tiltY;
+          targetColor = v.color;
+          isBright = v.bright;
+        } else if (stage === "gift") {
+          const item = p.targets.gift;
+          const wobble = 1.05;
+          const centerX = width * 0.5;
+          const centerY = height * 0.41;
+          tx = centerX + (item.x - centerX) * giftBreath + Math.cos(nowSec * 1.8 + p.phase) * wobble;
+          ty = centerY + (item.y - centerY) * giftBreath + Math.sin(nowSec * 2.0 + p.phase) * wobble;
+          targetColor = item.color;
+          isBright = item.bright;
+        }
+
+        let ax = (tx - p.x) * spring;
+        let ay = (ty - p.y) * spring;
+
+        if (pointer.active) {
+          const dx = p.x - pointer.x;
+          const dy = p.y - pointer.y;
+          const distSq = dx * dx + dy * dy;
+          if (distSq < repelRadius * repelRadius && distSq > 0.01) {
+            const dist = Math.sqrt(distSq);
+            const falloff = 1 - dist / repelRadius;
+            const force = falloff * falloff * repelStrength;
+            ax += (dx / dist) * force;
+            ay += (dy / dist) * force;
+            if (falloff > 0.45) isBright = true;
+          }
+        }
+
+        p.color = targetColor;
+        p.bright = isBright;
+        p.vx = (p.vx + ax * dt) * damping;
+        p.vy = (p.vy + ay * dt) * damping;
+        p.x += p.vx * dt * 10;
+        p.y += p.vy * dt * 10;
+      }
+    }
+
+    function render(nowSec) {
+      ctx.globalCompositeOperation = "source-over";
+      ctx.clearRect(0, 0, width, height);
+
+      const glowY = stage === "gift" ? height * 0.38 : height * 0.48;
+      const glowRadius = Math.max(width, height) * 0.62;
+      const glow = ctx.createRadialGradient(
+        width * 0.5, glowY, 8,
+        width * 0.5, glowY, glowRadius
+      );
+      if (selectedEnvelope === "boys") {
+        glow.addColorStop(0, "rgba(96, 175, 255, 0.25)");
+        glow.addColorStop(0.4, "rgba(56, 120, 220, 0.12)");
+      } else {
+        glow.addColorStop(0, "rgba(255, 110, 175, 0.28)");
+        glow.addColorStop(0.4, "rgba(235, 50, 130, 0.14)");
+      }
+      glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.globalCompositeOperation = "lighter";
+
+      for (let i = 0; i < dustParticles.length; i++) {
+        const d = dustParticles[i];
+        d.x += d.vx;
+        d.y += d.vy;
+        if (d.x < 0) d.x = width;
+        if (d.x > width) d.x = 0;
+        if (d.y < 0) d.y = height;
+        if (d.y > height) d.y = 0;
+
+        const twinkle = 0.55 + 0.45 * Math.sin(nowSec * 2.8 + d.phase);
+        ctx.globalAlpha = d.alpha * twinkle * 0.35;
+        ctx.fillStyle = selectedEnvelope === "boys" ? "#93c5fd" : "#ff99c8";
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r * 2.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.globalAlpha = d.alpha * twinkle;
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        const p = particles[i];
+        const pulse = 0.8 + 0.2 * Math.sin(nowSec * 3.4 + p.phase);
+
+        if (p.bright || i % 3 === 0) {
+          ctx.globalAlpha = Math.min(0.46, p.alpha * pulse * 0.32);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * 2.7, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.globalAlpha = Math.min(1, p.alpha * pulse);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      for (let i = 0; i < touchRays.length; i++) {
+        const r = touchRays[i];
+        const speed = Math.hypot(r.vx, r.vy) || 1;
+        const ux = r.vx / speed;
+        const uy = r.vy / speed;
+        const tailX = r.x - ux * r.len;
+        const tailY = r.y - uy * r.len;
+
+        const grad = ctx.createLinearGradient(tailX, tailY, r.x, r.y);
+        grad.addColorStop(0, "rgba(255, 160, 210, 0)");
+        grad.addColorStop(1, r.color);
+
+        ctx.globalAlpha = Math.max(0, Math.min(1, r.life));
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = r.width;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(tailX, tailY);
+        ctx.lineTo(r.x, r.y);
+        ctx.stroke();
+      }
+
+      for (let i = 0; i < touchSparks.length; i++) {
+        const s = touchSparks[i];
+        const alpha = Math.max(0, Math.min(1, s.life));
+        ctx.globalAlpha = alpha * 0.42;
+        ctx.fillStyle = s.color;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r * 2.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r * 0.85, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 1;
+    }
+
+    function loop(timestamp) {
+      const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.05);
+      lastTimestamp = timestamp;
+      const nowSec = timestamp / 1000;
+
+      updateStageFlow(dt);
+      updateTouchEffects(dt);
+      updateParticles(dt, nowSec);
+      render(nowSec);
+      requestAnimationFrame(loop);
+    }
+
+    updateCardsUI();
+    initDust();
+    initParticles();
+    resize();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
