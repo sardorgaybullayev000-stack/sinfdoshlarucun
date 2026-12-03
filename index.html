@@ -1,1267 +1,1800 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Sinfdoshlar uchun tabrik</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Toshkent viloyati, Bekobod shahar, 5-sonli umumta'lim maktabi | 9-"E" Sinf</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #1e40af;
+            --accent: #38bdf8;
+            --bg: #f1f5f9;
+            --card: rgba(255, 255, 255, 0.96);
+            --text: #1e293b;
+            --muted: #64748b;
+        }
 
-    html, body {
-      width: 100%;
-      height: 100dvh;
-      overflow: hidden;
-      background: radial-gradient(circle at center, #250e28 0%, #0d0513 68%, #040207 100%);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      color: #fff;
-      user-select: none;
-      touch-action: none;
-    }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
 
-    canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100dvh;
-      display: block;
-      cursor: pointer;
-    }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+            position: relative;
+            padding-bottom: 30px;
+        }
 
-    #top-header {
-      position: fixed;
-      top: calc(env(safe-area-inset-top) + 18px);
-      left: 0;
-      right: 0;
-      z-index: 12;
-      pointer-events: none;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      padding: 0 16px;
-      transition: opacity 0.55s ease, transform 0.55s ease;
-    }
+        /* Floating Particles Canvas */
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
 
-    #top-header.hidden {
-      opacity: 0;
-      transform: translateY(-10px);
-    }
+        header, nav, .container, footer {
+            position: relative;
+            z-index: 1;
+        }
 
-    .main-heading {
-      font-size: clamp(1.25rem, 4.4vw, 2.5rem);
-      font-weight: 800;
-      letter-spacing: 0.12em;
-      color: #fff2f8;
-      text-shadow:
-        0 0 12px rgba(255, 195, 225, 0.9),
-        0 0 28px rgba(255, 95, 170, 0.85),
-        0 0 50px rgba(125, 175, 255, 0.45);
-    }
+        /* Animated Gradient Header */
+        header {
+            background: linear-gradient(-45deg, #1e3a8a, #2563eb, #0284c7, #1d4ed8);
+            background-size: 400% 400%;
+            animation: gradientBG 12s ease infinite;
+            color: white;
+            text-align: center;
+            padding: 36px 16px 54px;
+            border-bottom-left-radius: 28px;
+            border-bottom-right-radius: 28px;
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.25);
+        }
 
-    .sub-heading {
-      margin-top: 6px;
-      font-size: clamp(0.82rem, 2.5vw, 1.05rem);
-      color: rgba(255, 232, 244, 0.92);
-      text-shadow: 0 0 12px rgba(255, 125, 185, 0.6);
-    }
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
 
-    /* Konvert ochilgandan keyin chiqadigan tiniq yozuv */
-    #crisp-caption {
-      position: fixed;
-      bottom: calc(env(safe-area-inset-bottom) + 56px);
-      left: 50%;
-      transform: translateX(-50%) translateY(12px);
-      z-index: 15;
-      pointer-events: none;
-      max-width: 92vw;
-      padding: 8px 18px;
-      border-radius: 999px;
-      font-family: "Georgia", "Times New Roman", serif;
-      font-style: italic;
-      font-weight: 700;
-      font-size: clamp(1.05rem, 3.8vw, 1.95rem);
-      letter-spacing: 0.03em;
-      text-align: center;
-      white-space: nowrap;
-      opacity: 0;
-      transition: opacity 0.65s ease, transform 0.65s ease;
-    }
+        /* Sayt admini tugmasi (o'ng tepada) */
+        .admin-link {
+            position: absolute;
+            top: 14px;
+            right: 16px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(8px);
+            color: #ffffff;
+            text-decoration: none;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+            z-index: 10;
+        }
 
-    #crisp-caption.visible {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
+        .admin-link:hover {
+            background: #ffffff;
+            color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+        }
 
-    #crisp-caption.boys {
-      color: #f0f9ff;
-      background: rgba(14, 34, 68, 0.62);
-      border: 1px solid rgba(147, 197, 253, 0.45);
-      text-shadow:
-        0 0 10px rgba(125, 211, 252, 0.9),
-        0 0 24px rgba(56, 189, 248, 0.65);
-    }
+        .school-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(6px);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
 
-    #crisp-caption.girls {
-      color: #fff5fa;
-      background: rgba(54, 14, 38, 0.62);
-      border: 1px solid rgba(255, 182, 217, 0.45);
-      text-shadow:
-        0 0 10px rgba(255, 182, 217, 0.9),
-        0 0 24px rgba(255, 79, 154, 0.65);
-    }
+        header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 6px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.15);
+        }
 
-    #envelope-picker {
-      position: fixed;
-      inset: 0;
-      z-index: 10;
-      pointer-events: none;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      padding: calc(env(safe-area-inset-top) + 76px) 14px calc(env(safe-area-inset-bottom) + 20px);
-      transition: opacity 0.6s ease, transform 0.6s ease;
-    }
+        header p {
+            font-size: 1rem;
+            opacity: 0.92;
+        }
 
-    #envelope-picker.hidden {
-      opacity: 0;
-      transform: scale(1.03);
-    }
+        /* Mobile-friendly Navigation */
+        nav {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: -22px;
+            padding: 0 10px;
+            flex-wrap: wrap;
+        }
 
-    .picker-row {
-      width: 100%;
-      max-width: 920px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      pointer-events: auto;
-    }
+        nav button {
+            background: #ffffff;
+            color: var(--primary);
+            border: none;
+            padding: 10px 14px;
+            border-radius: 22px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: all 0.25s ease;
+            min-height: 42px;
+        }
 
-    .env-card {
-      background: rgba(22, 12, 30, 0.58);
-      border: 1px solid rgba(255, 210, 235, 0.28);
-      border-radius: 18px;
-      padding: 12px 10px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
-      backdrop-filter: blur(6px);
-      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-    }
+        nav button:hover, nav button.active {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+        }
 
-    .env-card:hover, .env-card.selected {
-      transform: translateY(-2px);
-      background: rgba(36, 18, 46, 0.78);
-    }
+        .container {
+            max-width: 960px;
+            margin: 24px auto;
+            padding: 0 12px;
+        }
 
-    .env-card.boys.selected, .env-card.boys:hover {
-      border-color: rgba(125, 200, 255, 0.85);
-      box-shadow: 0 0 22px rgba(80, 170, 255, 0.35);
-    }
+        .section {
+            display: none;
+            animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
 
-    .env-card.girls.selected, .env-card.girls:hover {
-      border-color: rgba(255, 145, 198, 0.85);
-      box-shadow: 0 0 22px rgba(255, 95, 170, 0.35);
-    }
+        .section.active {
+            display: block;
+        }
 
-    .card-badge {
-      font-size: clamp(0.95rem, 3.2vw, 1.35rem);
-      font-weight: 800;
-      letter-spacing: 0.05em;
-    }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
 
-    .card-badge.boys {
-      color: #cbeaff;
-      text-shadow: 0 0 14px rgba(90, 180, 255, 0.85);
-    }
+        .card {
+            background: var(--card);
+            backdrop-filter: blur(10px);
+            padding: 18px;
+            border-radius: 18px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.05);
+            margin-bottom: 18px;
+            border: 1px solid rgba(255,255,255,0.85);
+        }
 
-    .card-badge.girls {
-      color: #ffd6ea;
-      text-shadow: 0 0 14px rgba(255, 105, 175, 0.85);
-    }
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+            margin-bottom: 16px;
+        }
 
-    .card-gift {
-      font-size: clamp(0.75rem, 2.3vw, 0.92rem);
-      color: rgba(255, 240, 248, 0.88);
-    }
+        .section-header h2 {
+            color: var(--primary);
+            font-size: 1.3rem;
+            margin: 0;
+        }
 
-    .card-action {
-      margin-top: 2px;
-      font-size: clamp(0.7rem, 2vw, 0.82rem);
-      opacity: 0.8;
-    }
+        .action-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+            min-height: 38px;
+        }
 
-    .controls {
-      position: fixed;
-      bottom: calc(env(safe-area-inset-bottom) + 12px);
-      right: 16px;
-      z-index: 20;
-      display: flex;
-      gap: 8px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.6s ease;
-    }
+        .action-btn:hover {
+            background: var(--secondary);
+        }
 
-    .controls.visible {
-      opacity: 1;
-      pointer-events: auto;
-    }
+        .action-btn.save-btn {
+            background: #16a34a;
+        }
 
-    .ctrl-btn {
-      padding: 8px 14px;
-      font-size: 0.78rem;
-      color: #fff;
-      background: rgba(255, 105, 170, 0.24);
-      border: 1px solid rgba(255, 200, 225, 0.58);
-      border-radius: 999px;
-      cursor: pointer;
-      backdrop-filter: blur(8px);
-      box-shadow: 0 0 18px rgba(255, 95, 165, 0.35);
-      transition: background 0.2s ease, transform 0.2s ease;
-    }
+        .action-btn.save-btn:hover {
+            background: #15803d;
+        }
 
-    .ctrl-btn:hover {
-      background: rgba(255, 120, 180, 0.4);
-      transform: translateY(-1px);
-    }
+        /* Manual Edit Panel (Qo'lda tahrirlash oynasi) */
+        .manual-edit-panel {
+            display: none;
+            background: #eff6ff;
+            border: 1.5px solid #93c5fd;
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 18px;
+        }
 
-    .toast {
-      position: fixed;
-      top: calc(env(safe-area-inset-top) + 16px);
-      left: 50%;
-      transform: translateX(-50%) translateY(-12px);
-      z-index: 30;
-      padding: 8px 16px;
-      font-size: 0.82rem;
-      color: #fff;
-      background: rgba(35, 12, 28, 0.92);
-      border: 1px solid rgba(255, 185, 215, 0.55);
-      border-radius: 999px;
-      box-shadow: 0 0 20px rgba(255, 95, 165, 0.45);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.3s ease, transform 0.3s ease;
-    }
+        .manual-edit-panel.active {
+            display: block;
+            animation: slideUp 0.3s ease;
+        }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
+        .manual-edit-panel h3 {
+            color: var(--secondary);
+            font-size: 1.05rem;
+            margin-bottom: 12px;
+        }
 
-    @media (max-width: 520px) {
-      .picker-row {
-        gap: 8px;
-      }
-      .env-card {
-        padding: 10px 6px;
-        border-radius: 14px;
-      }
-      #crisp-caption {
-        bottom: calc(env(safe-area-inset-bottom) + 58px);
-        white-space: normal;
-        line-height: 1.25;
-      }
-    }
-  </style>
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            background: #ffffff;
+            color: var(--text);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus, .form-group textarea:focus {
+            border-color: var(--primary);
+        }
+
+        /* Stats */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .stat-box {
+            background: linear-gradient(145deg, #eff6ff, #dbeafe);
+            padding: 16px;
+            border-radius: 14px;
+            text-align: center;
+            border: 1px solid #bfdbfe;
+        }
+
+        .stat-box h3 {
+            font-size: 1.25rem;
+            color: var(--secondary);
+            margin-bottom: 4px;
+        }
+
+        .stat-box p {
+            color: var(--muted);
+            font-size: 0.88rem;
+            font-weight: 500;
+        }
+
+        /* Schedule */
+        .schedule-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 12px;
+        }
+
+        .day-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 14px;
+        }
+
+        .day-card h3 {
+            color: var(--secondary);
+            margin-bottom: 8px;
+            font-size: 1.05rem;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 5px;
+        }
+
+        .day-card ol {
+            padding-left: 20px;
+        }
+
+        .day-card li {
+            margin-bottom: 7px;
+            font-size: 0.9rem;
+        }
+
+        .lesson-title {
+            font-weight: 600;
+            color: var(--text);
+            display: block;
+        }
+
+        .lesson-info {
+            font-size: 0.78rem;
+            color: var(--muted);
+            display: block;
+        }
+
+        /* Schedule Manual Edit Inputs */
+        .lesson-edit-row {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            background: #ffffff;
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            margin-bottom: 8px;
+        }
+
+        .lesson-edit-row input {
+            padding: 6px 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            width: 100%;
+        }
+
+        /* Students */
+        .student-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 10px;
+        }
+
+        .student-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 10px 12px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+        }
+
+        .avatar {
+            width: 30px;
+            height: 30px;
+            min-width: 30px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .student-name {
+            flex: 1;
+            word-break: break-word;
+        }
+
+        .student-edit-input {
+            flex: 1;
+            padding: 7px 10px;
+            border: 1.5px solid #93c5fd;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            background: #ffffff;
+            width: 100%;
+        }
+
+        .del-btn {
+            background: #fee2e2;
+            color: #dc2626;
+            border: none;
+            width: 30px;
+            height: 30px;
+            min-width: 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.05rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .add-box {
+            display: none;
+            margin-top: 15px;
+            gap: 8px;
+            flex-direction: column;
+            background: #eff6ff;
+            padding: 14px;
+            border-radius: 12px;
+            border: 1.5px solid #93c5fd;
+        }
+
+        .add-box.active {
+            display: flex;
+        }
+
+        .add-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .add-box input, .add-box textarea {
+            flex: 1;
+            min-width: 180px;
+            padding: 10px 12px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            background: #ffffff;
+        }
+
+        /* Gallery */
+        .empty-gallery {
+            text-align: center;
+            padding: 35px 15px;
+            background: #f8fafc;
+            border: 2px dashed #cbd5e1;
+            border-radius: 14px;
+            color: var(--muted);
+        }
+
+        .media-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 14px;
+        }
+
+        .media-card {
+            background: #ffffff;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+        }
+
+        .media-card img, .media-card video {
+            width: 100%;
+            height: 210px;
+            object-fit: cover;
+            display: block;
+            background: #0f172a;
+        }
+
+        .media-caption {
+            padding: 10px 12px;
+            font-size: 0.88rem;
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        /* News / Announcements */
+        .news-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .news-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-left: 4px solid var(--primary);
+            padding: 12px 14px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .news-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .news-content input, .news-content textarea {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1.5px solid #93c5fd;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            background: #ffffff;
+        }
+
+        .news-date {
+            font-size: 0.78rem;
+            color: var(--muted);
+            display: block;
+        }
+
+        .news-item h3 {
+            font-size: 1.05rem;
+            color: var(--text);
+        }
+
+        .news-item p {
+            font-size: 0.92rem;
+            color: #334155;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px 15px;
+            color: var(--muted);
+            font-size: 0.82rem;
+        }
+
+        /* Custom Password Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 16px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-box {
+            background: white;
+            padding: 22px;
+            border-radius: 18px;
+            width: 100%;
+            max-width: 340px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.22);
+        }
+
+        .modal-box h3 {
+            color: var(--text);
+            margin-bottom: 6px;
+        }
+
+        .modal-box p {
+            color: var(--muted);
+            font-size: 0.88rem;
+            margin-bottom: 14px;
+        }
+
+        .modal-box input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 1.15rem;
+            text-align: center;
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+            outline: none;
+        }
+
+        .modal-box input:focus {
+            border-color: var(--primary);
+        }
+
+        .modal-error {
+            color: #dc2626;
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+            display: none;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-actions button {
+            flex: 1;
+            padding: 11px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.92rem;
+        }
+
+        .btn-cancel {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .btn-confirm {
+            background: var(--primary);
+            color: white;
+        }
+
+
+        /* Baza sozlamasi tugmasi va xabarnoma */
+        .db-settings-btn {
+            position: absolute;
+            top: 14px;
+            left: 16px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(8px);
+            color: #ffffff;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+            z-index: 10;
+        }
+        .db-settings-btn:hover {
+            background: #ffffff;
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+        .sync-toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0f172a;
+            color: #ffffff;
+            padding: 12px 18px;
+            border-radius: 14px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+            z-index: 2000;
+            display: none;
+            max-width: 92%;
+            text-align: center;
+        }
+        .sync-toast.show { display: block; animation: slideUp 0.25s ease; }
+        .sync-toast.ok { background: #15803d; }
+        .sync-toast.err { background: #b91c1c; }
+        .db-modal-box {
+            max-width: 420px;
+            max-height: 90vh;
+            overflow-y: auto;
+            text-align: left;
+        }
+        .db-modal-box label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 4px;
+        }
+        .db-modal-box input {
+            text-align: left;
+            letter-spacing: normal;
+            font-size: 0.95rem;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+        }
+
+        /* Responsive adjustments for phones */
+        @media (max-width: 600px) {
+            header {
+                padding: 14px 12px 46px;
+                border-bottom-left-radius: 22px;
+                border-bottom-right-radius: 22px;
+            }
+            .header-top-bar {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 8px;
+                width: 100%;
+                margin-bottom: 10px;
+            }
+            .admin-link, .db-settings-btn {
+                position: static;
+                font-size: 0.78rem;
+                padding: 6px 11px;
+            }
+            header h1 {
+                font-size: 1.75rem;
+            }
+            .school-badge {
+                font-size: 0.78rem;
+                padding: 5px 12px;
+            }
+            nav {
+                gap: 6px;
+                margin-top: -20px;
+            }
+            nav button {
+                padding: 8px 12px;
+                font-size: 0.82rem;
+                flex: 1 1 auto;
+                text-align: center;
+            }
+            .card {
+                padding: 15px;
+                border-radius: 14px;
+            }
+            .section-header h2 {
+                font-size: 1.15rem;
+            }
+            .schedule-grid, .student-list, .media-grid, .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
 <body>
-  <canvas id="scene"></canvas>
 
-  <div class="toast" id="toast">Havola nusxalandi</div>
+    <canvas id="particles-canvas"></canvas>
 
-  <div id="top-header">
-    <div class="main-heading">SİNFDOSHLAR UCHUN</div>
-    <div class="sub-heading" id="subHeading">1-konvert: Bolalar (2 ta Paypoq) • 2-konvert: Qizlar (Atirgul)</div>
-  </div>
+    <header>
+        <div class="header-top-bar">
+            <button type="button" class="db-settings-btn" onclick="requestPassword('db')">⚙️ Baza sozlamasi</button>
+            <a href="https://t.me/Sariwinn" target="_blank" rel="noopener noreferrer" class="admin-link">✈️ Sayt admini</a>
+        </div>
+        <div class="school-badge" id="headerSchoolBadge">🏫 Toshkent viloyati, Bekobod shahar, 5-sonli umumta'lim maktabi</div>
+        <h1>🎓 <span id="headerClassName">9-"E" SINF</span></h1>
+        <p id="headerSlogan">Ahil, bilimli va kelajak sari intiluvchi jamoa!</p>
+    </header>
 
-  <div id="crisp-caption" class="boys">Sinfdosh bolalar uchun • 2 ta paypoq</div>
+    <nav>
+        <button class="active" onclick="showTab('about', this)">Sinf haqida</button>
+        <button onclick="showTab('gallery', this)">📸 Rasm/Video</button>
+        <button onclick="showTab('schedule', this)">Dars jadvali</button>
+        <button onclick="showTab('students', this)">O‘quvchilar</button>
+        <button onclick="showTab('news', this)">E’lonlar</button>
+    </nav>
 
-  <div id="envelope-picker">
-    <div class="picker-row">
-      <div class="env-card boys selected" id="cardBoys">
-        <div class="card-badge boys">1-KONVERT • BOLALAR</div>
-        <div class="card-gift">Ochilsa: 2 ta Paypoq</div>
-        <div class="card-action">Tanlash / Ochish uchun bosing</div>
-      </div>
-      <div class="env-card girls" id="cardGirls">
-        <div class="card-badge girls">2-KONVERT • QIZLAR</div>
-        <div class="card-gift">Ochilsa: Atirgul</div>
-        <div class="card-action">Tanlash / Ochish uchun bosing</div>
-      </div>
+    <div class="container">
+        <!-- 1. SINF HAQIDA -->
+        <div id="about" class="section active">
+            <div class="card">
+                <div class="section-header">
+                    <h2>Bizning sinf haqida</h2>
+                    <button class="action-btn" id="editAboutBtn" onclick="toggleAboutEdit()">
+                        🔒 Ma’lumotlarni tahrirlash
+                    </button>
+                </div>
+
+                <!-- QO'LDA TAHRIRLASH MAYDONLARI -->
+                <div class="manual-edit-panel" id="aboutEditPanel">
+                    <h3>✏️ Ma’lumotlarni qo‘lda o‘zgartiring:</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Sinf nomi (Bosh sahifada ham o‘zgaradi):</label>
+                            <input type="text" id="inputClassName" oninput="livePreviewClassName(this.value)">
+                        </div>
+                        <div class="form-group">
+                            <label>O‘quv yili:</label>
+                            <input type="text" id="inputClassYear">
+                        </div>
+                        <div class="form-group">
+                            <label>Maktab nomi:</label>
+                            <input type="text" id="inputSchoolTitle">
+                        </div>
+                        <div class="form-group">
+                            <label>Shahar / Manzil:</label>
+                            <input type="text" id="inputSchoolSub">
+                        </div>
+                        <div class="form-group">
+                            <label>Sinf rahbari:</label>
+                            <input type="text" id="inputTeacherName">
+                        </div>
+                        <div class="form-group">
+                            <label>Lavozimi:</label>
+                            <input type="text" id="inputTeacherRole">
+                        </div>
+                        <div class="form-group full-width">
+                            <label>Sinf haqida tavsif matni:</label>
+                            <textarea id="inputAboutDesc" rows="3"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <p id="aboutDescription">Xush kelibsiz! Bu yerda Toshkent viloyati, Bekobod shahar 5-sonli umumta'lim maktabining 9-"E" sinfi kundalik hayoti, esdalik rasm va videolari, dars jadvali hamda muhim e'lonlar jamlangan.</p>
+                
+                <div class="stats">
+                    <div class="stat-box">
+                        <h3 id="statSchoolTitle">5-maktab</h3>
+                        <p id="statSchoolSub">Bekobod shahri</p>
+                    </div>
+                    <div class="stat-box">
+                        <h3 id="aboutClassName">9-"E" sinf</h3>
+                        <p id="statClassYear">2026/2027 o‘quv yili</p>
+                    </div>
+                    <div class="stat-box">
+                        <h3 id="statTeacherName">Sultonova Ma'mura</h3>
+                        <p id="statTeacherRole">Sinf rahbari</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. RASM VA VIDEO GALEREYASI -->
+        <div id="gallery" class="section">
+            <div class="card">
+                <div class="section-header">
+                    <h2>📸 Sinf esdaliklari</h2>
+                    <button class="action-btn" onclick="requestPassword('media')">
+                        🔒 Rasm / Video qo‘shish
+                    </button>
+                    <input type="file" id="mediaInput" accept="image/*,video/*" multiple hidden onchange="handleMediaUpload(event)">
+                </div>
+
+                <div id="emptyGallery" class="empty-gallery">
+                    <p style="font-size: 1.05rem; font-weight: 600; margin-bottom: 5px;">Hozircha rasm va videolar yuklanmagan</p>
+                    <p style="font-size: 0.88rem;">Yuqoridagi <b>"Rasm / Video qo‘shish"</b> tugmasini bosib, parol orqali telefoningizdan yuklashingiz mumkin.</p>
+                </div>
+
+                <div class="media-grid" id="mediaGrid"></div>
+            </div>
+        </div>
+
+        <!-- 3. DARS JADVALI -->
+        <div id="schedule" class="section">
+            <div class="card">
+                <div class="section-header">
+                    <h2>Haftalik dars jadvali</h2>
+                    <button class="action-btn" id="editScheduleBtn" onclick="toggleScheduleEdit()">
+                        🔒 Jadvalni tahrirlash
+                    </button>
+                </div>
+                <div class="schedule-grid" id="scheduleGrid"></div>
+            </div>
+        </div>
+
+        <!-- 4. O'QUVCHILAR -->
+        <div id="students" class="section">
+            <div class="card">
+                <div class="section-header">
+                    <h2><span id="studentsTabClassName">9-"E" sinf</span> o‘quvchilari</h2>
+                    <button class="action-btn" id="editStudentsBtn" onclick="toggleStudentsEdit()">
+                        🔒 Ismlarni tahrirlash
+                    </button>
+                </div>
+
+                <div class="add-box" id="addStudentBox" style="margin-top: 0; margin-bottom: 14px;">
+                    <label style="font-size: 0.85rem; font-weight: 600; color: var(--secondary);">➕ Yangi o‘quvchi qo‘shish:</label>
+                    <div class="add-row">
+                        <input type="text" id="newStudentInput" placeholder="O‘quvchi ismi va familiyasini yozing...">
+                        <button class="action-btn save-btn" onclick="addStudent()">Qo‘shish</button>
+                    </div>
+                </div>
+
+                <div class="student-list" id="studentList"></div>
+            </div>
+        </div>
+
+        <!-- 5. E'LONLAR -->
+        <div id="news" class="section">
+            <div class="card">
+                <div class="section-header">
+                    <h2>So‘nggi e’lonlar</h2>
+                    <button class="action-btn" id="editNewsBtn" onclick="toggleNewsEdit()">
+                        🔒 E’lonlarni tahrirlash
+                    </button>
+                </div>
+
+                <div class="add-box" id="addNewsBox" style="margin-top: 0; margin-bottom: 14px;">
+                    <label style="font-size: 0.85rem; font-weight: 600; color: var(--secondary);">➕ Yangi e’lon qo‘shish:</label>
+                    <input type="text" id="newNewsDate" placeholder="Sana (masalan: 2026-yil, Dekabr)">
+                    <input type="text" id="newNewsTitle" placeholder="E’lon sarlavhasi...">
+                    <textarea id="newNewsText" rows="2" placeholder="E’lon matni..."></textarea>
+                    <button class="action-btn save-btn" onclick="addNews()">E’lonni joylash</button>
+                </div>
+
+                <div class="news-list" id="newsList"></div>
+            </div>
+        </div>
     </div>
-  </div>
 
-  <div class="controls" id="controls">
-    <button class="ctrl-btn" id="shareBtn">Ulashish</button>
-    <button class="ctrl-btn" id="replayBtn">Qayta ko‘rish</button>
-  </div>
+    <footer>
+        © 2026 | Toshkent viloyati, Bekobod shahar, 5-sonli umumta'lim maktabi — <span id="footerClassName">9-"E" sinfi</span>
+    </footer>
 
-  <script>
-    const canvas = document.getElementById("scene");
-    const ctx = canvas.getContext("2d");
-    const topHeader = document.getElementById("top-header");
-    const subHeading = document.getElementById("subHeading");
-    const crispCaption = document.getElementById("crisp-caption");
-    const envelopePicker = document.getElementById("envelope-picker");
-    const cardBoys = document.getElementById("cardBoys");
-    const cardGirls = document.getElementById("cardGirls");
-    const controls = document.getElementById("controls");
-    const replayBtn = document.getElementById("replayBtn");
-    const shareBtn = document.getElementById("shareBtn");
-    const toast = document.getElementById("toast");
+    <!-- PAROL OYNASI (MODAL) -->
+    <div class="modal-overlay" id="passwordModal">
+        <div class="modal-box">
+            <h3>🔐 Parolni kiriting</h3>
+            <p>Ushbu bo‘limni boshqarish uchun maxsus kodni kiriting:</p>
+            <input type="password" inputmode="numeric" id="passwordInput" placeholder="••••••••" onkeydown="if(event.key==='Enter') checkPassword()">
+            <div class="modal-error" id="passwordError">❌ Kod noto‘g‘ri! Qaytadan urinib ko‘ring.</div>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeModal()">Bekor qilish</button>
+                <button class="btn-confirm" onclick="checkPassword()">Tasdiqlash</button>
+            </div>
+        </div>
+    </div>
 
-    let width = 0;
-    let height = 0;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    <!-- BAZA SOZLAMASI OYNASI -->
+    <div class="modal-overlay" id="dbModal">
+        <div class="modal-box db-modal-box">
+            <h3 style="text-align:center;">⚙️ GitHub Baza Sozlamasi</h3>
+            <p style="text-align:center;">O‘zgarishlar saytga kirgan barchaga ko‘rinishi uchun ma’lumotlarni kiriting:</p>
+            <label>GitHub Username:</label>
+            <input type="text" id="dbOwner" placeholder="sardorgaybullayev000-stack">
+            <label>Repository nomi:</label>
+            <input type="text" id="dbRepo" placeholder="sinf-9E">
+            <label>Branch:</label>
+            <input type="text" id="dbBranch" placeholder="main">
+            <label>GitHub Token (ghp_...):</label>
+            <input type="password" id="dbToken" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx">
 
-    // selectedEnvelope: "boys" (1-konvert -> 2 ta paypoq) yoki "girls" (2-konvert -> atirgul)
-    let selectedEnvelope = "boys";
-    let stage = "envelope"; // "envelope" | "opening" | "vortex" | "gift"
-    let stageTime = 0;
-    let flapOpenProgress = 0;
-    let lastTimestamp = performance.now();
+            <hr style="border:none; border-top:1px solid #e2e8f0; margin: 14px 0 12px;">
+            <h3 style="text-align:center; font-size:1rem; margin-bottom:8px;">🔑 Admin parolini o‘zgartirish</h3>
+            <label>Eski parol:</label>
+            <input type="password" inputmode="numeric" id="oldPinInput" placeholder="Eski parolni kiriting">
+            <label>Yangi parol:</label>
+            <input type="password" inputmode="numeric" id="newPinInput" placeholder="Yangi parolni kiriting">
+            <label>Yangi parolni tasdiqlang:</label>
+            <input type="password" inputmode="numeric" id="confirmNewPinInput" placeholder="Yangi parolni qayta kiriting">
+            <div id="pinChangeError" style="color:#dc2626; font-size:0.82rem; font-weight:600; margin-bottom:8px; display:none;"></div>
+            <button type="button" class="action-btn" style="width:100%; justify-content:center; margin-bottom:10px; background:#0f172a;" onclick="changeAdminPassword()">🔄 Parolni yangilash</button>
 
-    let envGeoms = {
-      boys: { cx: 0, cy: 0, w: 0, h: 0, left: 0, right: 0, top: 0, bottom: 0, flapTipY: 0 },
-      girls: { cx: 0, cy: 0, w: 0, h: 0, left: 0, right: 0, top: 0, bottom: 0, flapTipY: 0 }
-    };
+            <div class="modal-actions" style="margin-top: 6px;">
+                <button class="btn-cancel" onclick="closeDbModal()">Bekor qilish</button>
+                <button class="btn-confirm" onclick="saveDbConfig()">Saqlash</button>
+            </div>
+        </div>
+    </div>
 
-    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth < 600;
-    const PARTICLE_COUNT = isMobile ? 3000 : 4200;
-    const particles = [];
-    const dustParticles = [];
+    <div class="sync-toast" id="syncToast"></div>
 
-    const touchRays = [];
-    const touchSparks = [];
-    const pointer = {
-      x: -9999,
-      y: -9999,
-      active: false,
-      lastTrailTime: 0
-    };
 
-    function showToast(msg) {
-      toast.textContent = msg;
-      toast.classList.add("show");
-      setTimeout(() => toast.classList.remove("show"), 2200);
-    }
-
-    function updateCardsUI() {
-      cardBoys.classList.toggle("selected", selectedEnvelope === "boys");
-      cardGirls.classList.toggle("selected", selectedEnvelope === "girls");
-      if (selectedEnvelope === "boys") {
-        subHeading.textContent = "1-konvert tanlangan: Bolalar uchun 2 ta Paypoq";
-        crispCaption.textContent = "Sinfdosh bolalar uchun • 2 ta paypoq";
-        crispCaption.className = selectedEnvelope === "boys" ? "boys" : "girls";
-      } else {
-        subHeading.textContent = "2-konvert tanlangan: Qizlar uchun Atirgul";
-        crispCaption.textContent = "Sinfdosh qizlar uchun • Atirgul";
-        crispCaption.className = "girls";
-      }
-      if (stage === "gift") {
-        crispCaption.classList.add("visible");
-      }
-    }
-
-    function resize() {
-      width = window.innerWidth;
-      height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      buildStageTargets();
-    }
-
-    function initDust() {
-      dustParticles.length = 0;
-      const count = isMobile ? 120 : 210;
-      for (let i = 0; i < count; i++) {
-        dustParticles.push({
-          x: Math.random() * width,
-          y: Math.random() * height,
-          r: Math.random() * 2.0 + 0.5,
-          vx: (Math.random() - 0.5) * 0.28,
-          vy: (Math.random() - 0.5) * 0.28,
-          alpha: Math.random() * 0.7 + 0.25,
-          phase: Math.random() * Math.PI * 2
-        });
-      }
-    }
-
-    function spawnTouchRays(x, y, burstCount = 16, speedBoost = 1) {
-      const rayPalette = selectedEnvelope === "boys"
-        ? ["#ffffff", "#d8f0ff", "#7cc6ff", "#38bdf8", "#ffe8a3"]
-        : ["#ffffff", "#ffd6ea", "#ff7eb8", "#ff4794", "#ffe8a3"];
-
-      for (let i = 0; i < burstCount; i++) {
-        const angle = (Math.PI * 2 * i) / burstCount + (Math.random() - 0.5) * 0.35;
-        const speed = (230 + Math.random() * 400) * speedBoost;
-        const len = 36 + Math.random() * 72 * speedBoost;
-
-        touchRays.push({
-          x, y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          len,
-          width: Math.random() * 2.0 + 1.0,
-          life: 1,
-          decay: 1.55 + Math.random() * 1.1,
-          color: rayPalette[i % rayPalette.length]
-        });
-      }
-
-      const sparkCount = Math.floor(burstCount * 1.3);
-      for (let s = 0; s < sparkCount; s++) {
-        const angle = Math.random() * Math.PI * 2;
-        const speed = (90 + Math.random() * 320) * speedBoost;
-        touchSparks.push({
-          x: x + (Math.random() - 0.5) * 12,
-          y: y + (Math.random() - 0.5) * 12,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          r: Math.random() * 2.3 + 0.9,
-          life: 1,
-          decay: 1.3 + Math.random() * 1.2,
-          color: rayPalette[s % rayPalette.length]
-        });
-      }
-
-      if (touchRays.length > 220) touchRays.splice(0, touchRays.length - 220);
-      if (touchSparks.length > 320) touchSparks.splice(0, touchSparks.length - 320);
-    }
-
-    function sampleSingleEnvelope(count, cx, cy, envW, envH, theme) {
-      const left = cx - envW * 0.5;
-      const right = cx + envW * 0.5;
-      const top = cy - envH * 0.5;
-      const bottom = cy + envH * 0.5;
-      const flapTipY = top + envH * 0.52;
-
-      const geom = { cx, cy, w: envW, h: envH, left, right, top, bottom, flapTipY };
-      const pts = [];
-
-      const palette = theme === "boys"
-        ? {
-            topEdge: "#d6eeff",
-            sideEdge: "#7ec4ff",
-            bottomEdge: "#b8e0ff",
-            innerFold: "#58a6ff",
-            flapEdge: "#eef8ff",
-            flapFillA: "#93d0ff",
-            flapFillB: "#60b2ff",
-            letterA: "#ffffff",
-            letterB: "#cdeaff"
-          }
-        : {
-            topEdge: "#ffd4e8",
-            sideEdge: "#ff9ac7",
-            bottomEdge: "#ffc4de",
-            innerFold: "#ff78b4",
-            flapEdge: "#fff0f7",
-            flapFillA: "#ffb3d5",
-            flapFillB: "#ff8ec0",
-            letterA: "#ffffff",
-            letterB: "#ffd9ea"
-          };
-
-      function addLine(x1, y1, x2, y2, n, color, role = "body") {
-        for (let i = 0; i < n; i++) {
-          const t = n <= 1 ? 0.5 : i / (n - 1);
-          const px = x1 + (x2 - x1) * t + (Math.random() - 0.5) * 2.2;
-          const py = y1 + (y2 - y1) * t + (Math.random() - 0.5) * 2.2;
-          const relY = role === "flap" ? (py - top) / Math.max(1, flapTipY - top) : 0;
-          pts.push({
-            x: px, y: py, color, role,
-            flapRelY: Math.max(0, Math.min(1, relY)),
-            bright: true
-          });
+    <script>
+        const DEFAULT_SECRET_CODE = "20112011";
+        function getSecretCode() {
+            return localStorage.getItem('9e_admin_pin_v1') || DEFAULT_SECRET_CODE;
         }
-      }
+        function setSecretCode(newPin) {
+            localStorage.setItem('9e_admin_pin_v1', newPin);
+        }
+        let currentAction = null;
+        let isAboutEditing = false;
+        let isScheduleEditing = false;
+        let isStudentsEditing = false;
+        let isNewsEditing = false;
 
-      addLine(left, top, right, top, 190, palette.topEdge, "body");
-      addLine(right, top, right, bottom, 150, palette.sideEdge, "body");
-      addLine(right, bottom, left, bottom, 190, palette.bottomEdge, "body");
-      addLine(left, bottom, left, top, 150, palette.sideEdge, "body");
-
-      addLine(left, bottom, cx - envW * 0.14, flapTipY - envH * 0.04, 125, palette.innerFold, "body");
-      addLine(right, bottom, cx + envW * 0.14, flapTipY - envH * 0.04, 125, palette.innerFold, "body");
-      addLine(cx - envW * 0.14, flapTipY - envH * 0.04, cx + envW * 0.14, flapTipY - envH * 0.04, 80, palette.sideEdge, "body");
-
-      addLine(left, top, cx, flapTipY, 180, palette.flapEdge, "flap");
-      addLine(cx, flapTipY, right, top, 180, palette.flapEdge, "flap");
-
-      for (let k = 0; k < 220; k++) {
-        const u = Math.random();
-        const v = Math.random() * (1 - u);
-        const px = left * u + right * v + cx * (1 - u - v);
-        const py = top * u + top * v + flapTipY * (1 - u - v);
-        pts.push({
-          x: px, y: py,
-          color: k % 2 === 0 ? palette.flapFillA : palette.flapFillB,
-          role: "flap",
-          flapRelY: Math.max(0, Math.min(1, (py - top) / Math.max(1, flapTipY - top))),
-          bright: k % 5 === 0
-        });
-      }
-
-      const letterCount = 320;
-      const letterW = envW * 0.76;
-      const letterH = envH * 0.65;
-      for (let i = 0; i < letterCount; i++) {
-        pts.push({
-          x: cx + (Math.random() - 0.5) * letterW,
-          y: cy + (Math.random() - 0.5) * letterH,
-          color: Math.random() > 0.3 ? palette.letterA : palette.letterB,
-          role: "letter",
-          flapRelY: 0,
-          bright: true
-        });
-      }
-
-      while (pts.length < count) {
-        pts.push({
-          x: left + Math.random() * envW,
-          y: top + Math.random() * envH,
-          color: Math.random() > 0.5 ? palette.sideEdge : palette.topEdge,
-          role: "body",
-          flapRelY: 0,
-          bright: false
-        });
-      }
-
-      return { geom, pts: pts.slice(0, count) };
-    }
-
-    function sampleDualEnvelopesPoints(count) {
-      const half = Math.floor(count / 2);
-      const isNarrow = width < 640;
-
-      let boysCx, boysCy, girlsCx, girlsCy, envW, envH;
-
-      if (isNarrow) {
-        envW = Math.min(width * 0.74, 340);
-        envH = Math.min(height * 0.21, envW * 0.58);
-        boysCx = width * 0.5;
-        boysCy = height * 0.33;
-        girlsCx = width * 0.5;
-        girlsCy = height * 0.58;
-      } else {
-        envW = Math.min(width * 0.40, 420);
-        envH = Math.min(height * 0.36, envW * 0.62);
-        boysCx = width * 0.27;
-        boysCy = height * 0.47;
-        girlsCx = width * 0.73;
-        girlsCy = height * 0.47;
-      }
-
-      const boysData = sampleSingleEnvelope(half, boysCx, boysCy, envW, envH, "boys");
-      const girlsData = sampleSingleEnvelope(count - half, girlsCx, girlsCy, envW, envH, "girls");
-
-      envGeoms.boys = boysData.geom;
-      envGeoms.girls = girlsData.geom;
-
-      const combined = [];
-      for (let i = 0; i < half; i++) {
-        combined.push({ ...boysData.pts[i], group: "boys" });
-      }
-      for (let i = 0; i < girlsData.pts.length; i++) {
-        combined.push({ ...girlsData.pts[i], group: "girls" });
-      }
-      return combined;
-    }
-
-    function sampleVortexPoints(count, theme) {
-      const cx = width * 0.5;
-      const cy = height * 0.46;
-      const baseR = Math.min(width, height) * 0.25;
-      const pts = [];
-
-      const palette = theme === "boys"
-        ? ["#38bdf8", "#7dd3fc", "#bae6fd", "#ffffff", "#60a5fa"]
-        : ["#ff3b8b", "#ff75b2", "#ffb3d5", "#ffffff", "#f43f8e"];
-
-      for (let i = 0; i < count; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const ringBand = Math.pow(Math.random(), 0.68) * (baseR * 0.46);
-        const r = baseR * 0.48 + ringBand;
-        const tiltY = 0.46 + (Math.random() - 0.5) * 0.14;
-
-        pts.push({
-          x: cx + Math.cos(angle) * r,
-          y: cy + Math.sin(angle) * r * tiltY,
-          angle, radius: r, tiltY,
-          color: palette[i % palette.length],
-          bright: i % 3 === 0
-        });
-      }
-      return pts;
-    }
-
-    // Bitta tabiiy shaklli paypoq nuqtalarini yaratish (qo'nj + yumaloq tovon + oyoq qismi + yumaloq burun)
-    function buildSingleRealisticSock(sockCount, centerX, centerY, scale, flipDir, bodyPal, accentPal, stripePal) {
-      const pts = [];
-      // Paypoq koordinatalari lokal tizimda (flipDir = +1 o'ngga qaratilgan, -1 chapga qaratilgan)
-      const cuffTop = -scale * 0.78;
-      const cuffH = scale * 0.22;
-      const legBottom = scale * 0.05;
-      const legHalfW = scale * 0.24;
-      const footBottom = scale * 0.52;
-      const toeCenterX = flipDir * (scale * 0.56);
-      const toeCenterY = scale * 0.28;
-      const toeRx = scale * 0.24;
-      const toeRy = scale * 0.24;
-      const heelCenterX = flipDir * (legHalfW * 0.15);
-      const heelCenterY = scale * 0.12;
-      const heelR = scale * 0.23;
-
-      for (let i = 0; i < sockCount; i++) {
-        const u = Math.random();
-        const v = Math.random();
-        let lx = 0;
-        let ly = 0;
-        let color = bodyPal[i % bodyPal.length];
-        let bright = false;
-
-        if (u < 0.16) {
-          // 1. Rezinkali manjet (cuff) — oq/och rangli chiziqlar bilan
-          lx = (v - 0.5) * 2 * legHalfW;
-          ly = cuffTop + Math.random() * cuffH;
-          const ribIdx = Math.floor(((ly - cuffTop) / cuffH) * 5);
-          color = ribIdx % 2 === 0 ? accentPal[0] : accentPal[1];
-          bright = Math.abs(v - 0.5) > 0.85 || ribIdx % 2 === 0;
-        } else if (u < 0.56) {
-          // 2. Qo'nj qismi (leg) — 2 ta bezak chiziq bilan
-          lx = (v - 0.5) * 2 * legHalfW;
-          ly = (cuffTop + cuffH) + Math.random() * (legBottom - (cuffTop + cuffH));
-          const normY = (ly - (cuffTop + cuffH)) / Math.max(1, legBottom - (cuffTop + cuffH));
-          if ((normY > 0.22 && normY < 0.30) || (normY > 0.36 && normY < 0.42)) {
-            color = stripePal[i % stripePal.length];
-            bright = true;
-          } else {
-            color = bodyPal[i % bodyPal.length];
-            bright = Math.abs(v - 0.5) > 0.86;
-          }
-        } else if (u < 0.74) {
-          // 3. Tovon (heel) — yarim doira bo'rtma
-          const ang = -Math.PI * 0.5 + Math.random() * Math.PI;
-          const rad = Math.sqrt(Math.random()) * heelR;
-          lx = heelCenterX - flipDir * Math.cos(ang) * rad * 0.65;
-          ly = heelCenterY + Math.sin(ang) * rad;
-          color = stripePal[i % stripePal.length];
-          bright = rad > heelR * 0.72;
-        } else if (u < 0.90) {
-          // 4. Oyoq qismi (foot)
-          const footStartX = -legHalfW;
-          const footEndX = toeCenterX;
-          lx = footStartX + Math.random() * (footEndX - footStartX);
-          const topEdgeY = legBottom - scale * 0.44;
-          ly = topEdgeY + Math.random() * (footBottom - topEdgeY);
-          color = bodyPal[i % bodyPal.length];
-          bright = Math.random() < 0.14;
-        } else {
-          // 5. Paypoq uchi (toe) — yumaloq burun
-          const ang = Math.random() * Math.PI * 2;
-          const rad = Math.sqrt(Math.random());
-          lx = toeCenterX + Math.cos(ang) * toeRx * rad;
-          ly = toeCenterY + Math.sin(ang) * toeRy * rad;
-          color = stripePal[i % stripePal.length];
-          bright = rad > 0.78;
+        // Tablarni almashtirish
+        function showTab(tabId, btn) {
+            document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btn.classList.add('active');
         }
 
-        const wx = centerX + flipDir * lx + (Math.random() - 0.5) * 1.8;
-        const wy = centerY + ly + (Math.random() - 0.5) * 1.8;
-
-        pts.push({
-          x: wx,
-          y: wy,
-          color,
-          bright
-        });
-      }
-
-      return pts;
-    }
-
-    // 1-konvert ochilganda hosil bo'ladigan 2 TA CHIROYLI PAYPOQ
-    function sampleTwoSocksPoints(count) {
-      const minDim = Math.min(width, height);
-      const isNarrow = width < 560;
-      const scale = minDim * (isNarrow ? 0.195 : 0.185);
-      const centerY = height * 0.40;
-
-      const leftCx = width * (isNarrow ? 0.28 : 0.34);
-      const rightCx = width * (isNarrow ? 0.72 : 0.66);
-
-      const half = Math.floor(count / 2);
-
-      const sock1 = buildSingleRealisticSock(
-        half,
-        leftCx,
-        centerY,
-        scale,
-        1,
-        ["#2563eb", "#3b82f6", "#60a5fa", "#1d4ed8"],
-        ["#ffffff", "#e0f2fe"],
-        ["#fbbf24", "#38bdf8", "#fef08a"]
-      );
-
-      const sock2 = buildSingleRealisticSock(
-        count - half,
-        rightCx,
-        centerY,
-        scale,
-        -1,
-        ["#0284c7", "#0ea5e9", "#38bdf8", "#2563eb"],
-        ["#ffffff", "#bae6fd"],
-        ["#f59e0b", "#7dd3fc", "#fde68a"]
-      );
-
-      return sock1.concat(sock2).slice(0, count);
-    }
-
-    // 2-konvert ochilganda hosil bo'ladigan Atirgul shakli
-    function sampleRosePoints(count) {
-      const cx = width * 0.5;
-      const minDim = Math.min(width, height);
-      const roseCenterY = height * 0.335;
-      const scale = minDim * (width < 500 ? 0.29 : 0.255);
-      const pts = [];
-
-      const petalCount = Math.floor(count * 0.75);
-      const layers = [
-        { rMin: 0.0,  rMax: 0.22, petals: 3, heightLift: 0.36, colors: ["#9f1239", "#e11d48", "#fb7185"] },
-        { rMin: 0.18, rMax: 0.40, petals: 5, heightLift: 0.27, colors: ["#be123c", "#f43f5e", "#fda4af"] },
-        { rMin: 0.36, rMax: 0.60, petals: 6, heightLift: 0.18, colors: ["#e11d48", "#fb7185", "#fecdd3"] },
-        { rMin: 0.56, rMax: 0.80, petals: 7, heightLift: 0.08, colors: ["#f43f5e", "#fda4af", "#ffe4e6"] },
-        { rMin: 0.76, rMax: 0.98, petals: 8, heightLift: -0.01, colors: ["#fb7185", "#fecdd3", "#fff1f2"] },
-        { rMin: 0.94, rMax: 1.12, petals: 9, heightLift: -0.09, colors: ["#fda4af", "#ffe4e6", "#ffffff"] }
-      ];
-
-      for (let i = 0; i < petalCount; i++) {
-        const layerIdx = i % layers.length;
-        const L = layers[layerIdx];
-        const u = Math.random();
-        const theta = Math.random() * Math.PI * 2;
-
-        const petalWave = Math.sin(theta * L.petals + layerIdx * 1.15);
-        const cupFold = 0.8 + 0.24 * petalWave;
-        const rimHighlight = u > 0.76 || Math.abs(petalWave) > 0.92;
-        const radial = (L.rMin + (L.rMax - L.rMin) * Math.pow(u, 0.72)) * scale * cupFold;
-
-        const px = cx + Math.cos(theta) * radial;
-        const py =
-          roseCenterY +
-          Math.sin(theta) * radial * 0.75 -
-          L.heightLift * scale +
-          Math.pow(u, 2.1) * scale * 0.14 -
-          Math.max(0, petalWave) * scale * 0.035;
-
-        let color = L.colors[i % L.colors.length];
-        if (rimHighlight && layerIdx >= 2) {
-          color = Math.random() > 0.42 ? "#ffffff" : "#ffd6e8";
-        } else if (rimHighlight && layerIdx < 2) {
-          color = "#ffc2dc";
+        // Parol modalini ochish
+        function requestPassword(action) {
+            currentAction = action;
+            document.getElementById('passwordInput').value = '';
+            document.getElementById('passwordError').style.display = 'none';
+            document.getElementById('passwordModal').classList.add('active');
+            setTimeout(() => document.getElementById('passwordInput').focus(), 100);
         }
 
-        pts.push({
-          x: px + (Math.random() - 0.5) * 2.1,
-          y: py + (Math.random() - 0.5) * 2.1,
-          color,
-          bright: rimHighlight
-        });
-      }
-
-      const foliageCount = count - petalCount;
-      const stemTopY = roseCenterY + scale * 0.55;
-      const stemBottomY = roseCenterY + scale * 1.48;
-
-      for (let i = 0; i < foliageCount; i++) {
-        const r = i / foliageCount;
-        if (r < 0.16) {
-          const sIdx = i % 5;
-          const dir = [-1.25, -0.62, 0, 0.62, 1.25][sIdx];
-          const t = Math.random();
-          const sx = cx + dir * t * scale * 0.42;
-          const sy = stemTopY - scale * 0.06 + Math.pow(t, 1.35) * scale * 0.23;
-          pts.push({
-            x: sx + (Math.random() - 0.5) * 2.5,
-            y: sy + (Math.random() - 0.5) * 2.5,
-            color: Math.random() > 0.3 ? "#22c55e" : "#86efac",
-            bright: true
-          });
-        } else if (r < 0.52) {
-          const t = (r - 0.16) / 0.36;
-          const curveX = Math.sin(t * Math.PI * 1.15) * (scale * 0.065);
-          const sx = cx + curveX;
-          const sy = stemTopY + (stemBottomY - stemTopY) * t;
-          pts.push({
-            x: sx + (Math.random() - 0.5) * 3.6,
-            y: sy + (Math.random() - 0.5) * 2.0,
-            color: Math.random() > 0.3 ? "#22c55e" : "#4ade80",
-            bright: false
-          });
-        } else if (r < 0.76) {
-          const t = (r - 0.52) / 0.24;
-          const u = Math.random();
-          const leafLen = scale * 0.50;
-          const leafWidth = Math.sin(t * Math.PI) * (scale * 0.17);
-          const lx = cx - t * leafLen;
-          const ly = stemTopY + scale * 0.41 - Math.sin(t * Math.PI * 0.85) * (scale * 0.15) + (u - 0.5) * 2 * leafWidth;
-          const isVein = Math.abs(u - 0.5) < 0.09;
-          pts.push({
-            x: lx + (Math.random() - 0.5) * 2.2,
-            y: ly + (Math.random() - 0.5) * 2.2,
-            color: isVein ? "#bbf7d0" : Math.random() > 0.35 ? "#22c55e" : "#4ade80",
-            bright: isVein
-          });
-        } else {
-          const t = (r - 0.76) / 0.24;
-          const u = Math.random();
-          const leafLen = scale * 0.52;
-          const leafWidth = Math.sin(t * Math.PI) * (scale * 0.17);
-          const rx = cx + t * leafLen;
-          const ry = stemTopY + scale * 0.56 - Math.sin(t * Math.PI * 0.85) * (scale * 0.15) + (u - 0.5) * 2 * leafWidth;
-          const isVein = Math.abs(u - 0.5) < 0.09;
-          pts.push({
-            x: rx + (Math.random() - 0.5) * 2.2,
-            y: ry + (Math.random() - 0.5) * 2.2,
-            color: isVein ? "#bbf7d0" : Math.random() > 0.35 ? "#22c55e" : "#4ade80",
-            bright: isVein
-          });
+        function closeModal() {
+            document.getElementById('passwordModal').classList.remove('active');
+            currentAction = null;
         }
-      }
 
-      return pts.slice(0, count);
-    }
-
-    function buildStageTargets() {
-      const dualPts = sampleDualEnvelopesPoints(PARTICLE_COUNT);
-      const vortexPts = sampleVortexPoints(PARTICLE_COUNT, selectedEnvelope);
-      const giftPts = selectedEnvelope === "boys"
-        ? sampleTwoSocksPoints(PARTICLE_COUNT)
-        : sampleRosePoints(PARTICLE_COUNT);
-
-      for (let i = 0; i < PARTICLE_COUNT; i++) {
-        const p = particles[i];
-        p.targets.envelope = dualPts[i];
-        p.targets.vortex = vortexPts[i];
-        p.targets.gift = giftPts[i];
-      }
-    }
-
-    function initParticles() {
-      particles.length = 0;
-      const initialPts = sampleDualEnvelopesPoints(PARTICLE_COUNT);
-
-      for (let i = 0; i < PARTICLE_COUNT; i++) {
-        particles.push({
-          x: Math.random() * width,
-          y: Math.random() * height,
-          vx: 0, vy: 0,
-          size: Math.random() * 1.85 + 0.75,
-          alpha: Math.random() * 0.68 + 0.32,
-          phase: Math.random() * Math.PI * 2,
-          color: initialPts[i].color,
-          bright: initialPts[i].bright,
-          targets: { envelope: initialPts[i], vortex: null, gift: null }
-        });
-      }
-      buildStageTargets();
-    }
-
-    function selectAndOpenEnvelope(choice) {
-      selectedEnvelope = choice;
-      updateCardsUI();
-      buildStageTargets();
-      if (stage === "envelope") {
-        stage = "opening";
-        stageTime = 0;
-        flapOpenProgress = 0;
-        topHeader.classList.add("hidden");
-        envelopePicker.classList.add("hidden");
-        crispCaption.classList.remove("visible");
-      }
-    }
-
-    function resetExperience() {
-      stage = "envelope";
-      stageTime = 0;
-      flapOpenProgress = 0;
-      controls.classList.remove("visible");
-      crispCaption.classList.remove("visible");
-      topHeader.classList.remove("hidden");
-      envelopePicker.classList.remove("hidden");
-      updateCardsUI();
-      buildStageTargets();
-    }
-
-    async function shareExperience() {
-      const shareUrl = window.location.href;
-      const shareData = {
-        title: "Sinfdoshlar uchun tabrik",
-        text: "1-konvert: Bolalar (2 ta Paypoq), 2-konvert: Qizlar (Atirgul)",
-        url: shareUrl
-      };
-
-      try {
-        if (navigator.share) {
-          await navigator.share(shareData);
-        } else if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(shareUrl);
-          showToast("Havola nusxalandi");
-        } else {
-          showToast("Brauzer manzil satridan havolani nusxalang");
-        }
-      } catch (_) {}
-    }
-
-    function detectEnvelopeAtPoint(x, y) {
-      const b = envGeoms.boys;
-      const g = envGeoms.girls;
-      const pad = 28;
-      if (x >= b.left - pad && x <= b.right + pad && y >= b.top - pad && y <= b.bottom + pad) {
-        return "boys";
-      }
-      if (x >= g.left - pad && x <= g.right + pad && y >= g.top - pad && y <= g.bottom + pad) {
-        return "girls";
-      }
-      return null;
-    }
-
-    function handlePointerDown(e) {
-      const rect = canvas.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      pointer.x = x;
-      pointer.y = y;
-      pointer.active = true;
-
-      spawnTouchRays(x, y, isMobile ? 15 : 20, 1.1);
-
-      if (stage === "envelope") {
-        const hit = detectEnvelopeAtPoint(x, y);
-        if (hit) {
-          selectAndOpenEnvelope(hit);
-        } else {
-          selectedEnvelope = selectedEnvelope === "boys" ? "girls" : "boys";
-          updateCardsUI();
-          buildStageTargets();
-        }
-      }
-    }
-
-    function handlePointerMove(e) {
-      const rect = canvas.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      pointer.x = x;
-      pointer.y = y;
-      pointer.active = true;
-
-      const now = performance.now();
-      if (now - pointer.lastTrailTime > (isMobile ? 70 : 55)) {
-        pointer.lastTrailTime = now;
-        spawnTouchRays(x, y, isMobile ? 4 : 6, 0.7);
-      }
-    }
-
-    function handlePointerUp() {
-      pointer.active = false;
-    }
-
-    cardBoys.addEventListener("click", (e) => {
-      e.stopPropagation();
-      selectAndOpenEnvelope("boys");
-    });
-
-    cardGirls.addEventListener("click", (e) => {
-      e.stopPropagation();
-      selectAndOpenEnvelope("girls");
-    });
-
-    canvas.addEventListener("pointerdown", handlePointerDown);
-    canvas.addEventListener("pointermove", handlePointerMove);
-    window.addEventListener("pointerup", handlePointerUp);
-    window.addEventListener("pointercancel", handlePointerUp);
-
-    replayBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      resetExperience();
-    });
-
-    shareBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      shareExperience();
-    });
-
-    window.addEventListener("resize", resize);
-
-    function updateStageFlow(dt) {
-      stageTime += dt;
-      if (stage === "opening") {
-        flapOpenProgress = Math.min(1, stageTime / 1.1);
-        if (stageTime >= 1.55) {
-          stage = "vortex";
-          stageTime = 0;
-        }
-      } else if (stage === "vortex") {
-        if (stageTime >= 1.8) {
-          stage = "gift";
-          stageTime = 0;
-          controls.classList.add("visible");
-          crispCaption.classList.add("visible");
-        }
-      }
-    }
-
-    function updateTouchEffects(dt) {
-      for (let i = touchRays.length - 1; i >= 0; i--) {
-        const r = touchRays[i];
-        r.x += r.vx * dt;
-        r.y += r.vy * dt;
-        r.vx *= Math.exp(-3.2 * dt);
-        r.vy *= Math.exp(-3.2 * dt);
-        r.len *= Math.exp(-1.4 * dt);
-        r.life -= r.decay * dt;
-        if (r.life <= 0) touchRays.splice(i, 1);
-      }
-
-      for (let i = touchSparks.length - 1; i >= 0; i--) {
-        const s = touchSparks[i];
-        s.x += s.vx * dt;
-        s.y += s.vy * dt;
-        s.vx *= Math.exp(-2.8 * dt);
-        s.vy *= Math.exp(-2.8 * dt);
-        s.life -= s.decay * dt;
-        if (s.life <= 0) touchSparks.splice(i, 1);
-      }
-    }
-
-    function updateParticles(dt, nowSec) {
-      const spring = stage === "opening" ? 7.5 : 5.6;
-      const damping = Math.exp(-6.5 * dt);
-
-      const easeOpen = 1 - Math.pow(1 - flapOpenProgress, 3);
-      const flapAngle = easeOpen * Math.PI;
-      const cosFlap = Math.cos(flapAngle);
-      const sinFlap = Math.sin(flapAngle);
-
-      const giftBreath = stage === "gift" ? 1 + Math.sin(nowSec * 2.2) * 0.02 : 1;
-      const repelRadius = isMobile ? 90 : 110;
-      const repelStrength = 185;
-
-      for (let i = 0; i < PARTICLE_COUNT; i++) {
-        const p = particles[i];
-        let tx = p.x;
-        let ty = p.y;
-        let targetColor = p.color;
-        let isBright = false;
-
-        if (stage === "envelope" || stage === "opening") {
-          const t = p.targets.envelope;
-          targetColor = t.color;
-          isBright = t.bright;
-
-          const geom = t.group === "boys" ? envGeoms.boys : envGeoms.girls;
-          const isChosenGroup = stage === "opening" && t.group === selectedEnvelope;
-
-          if (isChosenGroup && t.role === "flap") {
-            const dy = t.y - geom.top;
-            const rotatedY = geom.top + dy * cosFlap;
-            const perspectiveScale = 1 + sinFlap * 0.08 * t.flapRelY;
-            const rotatedX = geom.cx + (t.x - geom.cx) * perspectiveScale;
-            tx = rotatedX + Math.cos(nowSec * 1.6 + p.phase) * 1.4;
-            ty = rotatedY + Math.sin(nowSec * 1.8 + p.phase) * 1.4;
-          } else if (isChosenGroup && t.role === "letter") {
-            const lift = easeOpen * (geom.h * 0.65);
-            tx = t.x + Math.cos(nowSec * 2.0 + p.phase) * 1.8;
-            ty = t.y - lift + Math.sin(nowSec * 2.2 + p.phase) * 1.8;
-            if (easeOpen > 0.25) {
-              targetColor = "#ffffff";
-              isBright = true;
+        function checkPassword() {
+            const val = document.getElementById('passwordInput').value.trim();
+            if (val === getSecretCode()) {
+                const action = currentAction;
+                closeModal();
+                if (action === 'about') {
+                    enableAboutEdit();
+                } else if (action === 'media') {
+                    document.getElementById('mediaInput').click();
+                } else if (action === 'schedule') {
+                    enableScheduleEdit();
+                } else if (action === 'students') {
+                    enableStudentsEdit();
+                } else if (action === 'news') {
+                    enableNewsEdit();
+                } else if (action === 'db') {
+                    openDbModal();
+                } else if (action && action.startsWith('del_media_')) {
+                    const idx = parseInt(action.replace('del_media_', ''), 10);
+                    mediaItems.splice(idx, 1);
+                    try { localStorage.setItem('9e_media_v2', JSON.stringify(mediaItems)); } catch (e) {}
+                    renderMediaGallery();
+                    pushAllToGitHub();
+                }
+            } else {
+                document.getElementById('passwordError').style.display = 'block';
             }
-          } else {
-            const hoverLift = t.group === selectedEnvelope && stage === "envelope" ? -4 : 0;
-            tx = t.x + Math.cos(nowSec * 1.5 + p.phase) * 1.6;
-            ty = t.y + hoverLift + Math.sin(nowSec * 1.7 + p.phase) * 1.6;
-          }
-        } else if (stage === "vortex") {
-          const v = p.targets.vortex;
-          const rotAngle = v.angle + nowSec * 2.1;
-          tx = width * 0.5 + Math.cos(rotAngle) * v.radius;
-          ty = height * 0.46 + Math.sin(rotAngle) * v.radius * v.tiltY;
-          targetColor = v.color;
-          isBright = v.bright;
-        } else if (stage === "gift") {
-          const item = p.targets.gift;
-          const wobble = 1.05;
-          const centerX = width * 0.5;
-          const centerY = height * 0.41;
-          tx = centerX + (item.x - centerX) * giftBreath + Math.cos(nowSec * 1.8 + p.phase) * wobble;
-          ty = centerY + (item.y - centerY) * giftBreath + Math.sin(nowSec * 2.0 + p.phase) * wobble;
-          targetColor = item.color;
-          isBright = item.bright;
         }
 
-        let ax = (tx - p.x) * spring;
-        let ay = (ty - p.y) * spring;
+        // ==========================================
+        // 0. SINF HAQIDA BO'LIMI (QO'LDA INPUTLAR BILAN)
+        // ==========================================
+        const defaultAboutData = {
+            className: '9-"E" sinf',
+            classYear: '2026/2027 o‘quv yili',
+            schoolTitle: '5-maktab',
+            schoolSub: 'Bekobod shahri',
+            teacherName: "Sultonova Ma'mura",
+            teacherRole: 'Sinf rahbari',
+            description: 'Xush kelibsiz! Bu yerda Toshkent viloyati, Bekobod shahar 5-sonli umumta\'lim maktabining 9-"E" sinfi kundalik hayoti, esdalik rasm va videolari, dars jadvali hamda muhim e\'lonlar jamlangan.'
+        };
 
-        if (pointer.active) {
-          const dx = p.x - pointer.x;
-          const dy = p.y - pointer.y;
-          const distSq = dx * dx + dy * dy;
-          if (distSq < repelRadius * repelRadius && distSq > 0.01) {
-            const dist = Math.sqrt(distSq);
-            const falloff = 1 - dist / repelRadius;
-            const force = falloff * falloff * repelStrength;
-            ax += (dx / dist) * force;
-            ay += (dy / dist) * force;
-            if (falloff > 0.45) isBright = true;
-          }
+        let aboutData = JSON.parse(localStorage.getItem('9e_about_v2')) || defaultAboutData;
+
+        function applyClassNameToPage(className) {
+            const cleanName = (className || '9-"E" sinf').trim();
+            document.getElementById('headerClassName').innerText = cleanName.toUpperCase();
+            document.getElementById('aboutClassName').innerText = cleanName;
+            document.getElementById('studentsTabClassName').innerText = cleanName;
+            document.getElementById('footerClassName').innerText = cleanName;
+            document.title = `Toshkent viloyati, Bekobod shahar, 5-sonli umumta'lim maktabi | ${cleanName}`;
         }
 
-        p.color = targetColor;
-        p.bright = isBright;
-        p.vx = (p.vx + ax * dt) * damping;
-        p.vy = (p.vy + ay * dt) * damping;
-        p.x += p.vx * dt * 10;
-        p.y += p.vy * dt * 10;
-      }
-    }
-
-    function render(nowSec) {
-      ctx.globalCompositeOperation = "source-over";
-      ctx.clearRect(0, 0, width, height);
-
-      const glowY = stage === "gift" ? height * 0.38 : height * 0.48;
-      const glowRadius = Math.max(width, height) * 0.62;
-      const glow = ctx.createRadialGradient(
-        width * 0.5, glowY, 8,
-        width * 0.5, glowY, glowRadius
-      );
-      if (selectedEnvelope === "boys") {
-        glow.addColorStop(0, "rgba(96, 175, 255, 0.25)");
-        glow.addColorStop(0.4, "rgba(56, 120, 220, 0.12)");
-      } else {
-        glow.addColorStop(0, "rgba(255, 110, 175, 0.28)");
-        glow.addColorStop(0.4, "rgba(235, 50, 130, 0.14)");
-      }
-      glow.addColorStop(1, "rgba(0, 0, 0, 0)");
-      ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, width, height);
-
-      ctx.globalCompositeOperation = "lighter";
-
-      for (let i = 0; i < dustParticles.length; i++) {
-        const d = dustParticles[i];
-        d.x += d.vx;
-        d.y += d.vy;
-        if (d.x < 0) d.x = width;
-        if (d.x > width) d.x = 0;
-        if (d.y < 0) d.y = height;
-        if (d.y > height) d.y = 0;
-
-        const twinkle = 0.55 + 0.45 * Math.sin(nowSec * 2.8 + d.phase);
-        ctx.globalAlpha = d.alpha * twinkle * 0.35;
-        ctx.fillStyle = selectedEnvelope === "boys" ? "#93c5fd" : "#ff99c8";
-        ctx.beginPath();
-        ctx.arc(d.x, d.y, d.r * 2.4, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.globalAlpha = d.alpha * twinkle;
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      for (let i = 0; i < PARTICLE_COUNT; i++) {
-        const p = particles[i];
-        const pulse = 0.8 + 0.2 * Math.sin(nowSec * 3.4 + p.phase);
-
-        if (p.bright || i % 3 === 0) {
-          ctx.globalAlpha = Math.min(0.46, p.alpha * pulse * 0.32);
-          ctx.fillStyle = p.color;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size * 2.7, 0, Math.PI * 2);
-          ctx.fill();
+        function renderAboutView() {
+            document.getElementById('aboutDescription').innerText = aboutData.description;
+            document.getElementById('statSchoolTitle').innerText = aboutData.schoolTitle;
+            document.getElementById('statSchoolSub').innerText = aboutData.schoolSub;
+            document.getElementById('statClassYear').innerText = aboutData.classYear;
+            document.getElementById('statTeacherName').innerText = aboutData.teacherName;
+            document.getElementById('statTeacherRole').innerText = aboutData.teacherRole;
+            applyClassNameToPage(aboutData.className);
         }
 
-        ctx.globalAlpha = Math.min(1, p.alpha * pulse);
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fill();
-      }
+        function livePreviewClassName(val) {
+            applyClassNameToPage(val);
+        }
 
-      for (let i = 0; i < touchRays.length; i++) {
-        const r = touchRays[i];
-        const speed = Math.hypot(r.vx, r.vy) || 1;
-        const ux = r.vx / speed;
-        const uy = r.vy / speed;
-        const tailX = r.x - ux * r.len;
-        const tailY = r.y - uy * r.len;
+        function toggleAboutEdit() {
+            if (!isAboutEditing) {
+                requestPassword('about');
+            } else {
+                aboutData = {
+                    className: document.getElementById('inputClassName').value.trim() || '9-"E" sinf',
+                    classYear: document.getElementById('inputClassYear').value.trim(),
+                    schoolTitle: document.getElementById('inputSchoolTitle').value.trim(),
+                    schoolSub: document.getElementById('inputSchoolSub').value.trim(),
+                    teacherName: document.getElementById('inputTeacherName').value.trim(),
+                    teacherRole: document.getElementById('inputTeacherRole').value.trim(),
+                    description: document.getElementById('inputAboutDesc').value.trim()
+                };
+                localStorage.setItem('9e_about_v2', JSON.stringify(aboutData));
+                renderAboutView();
+                pushAllToGitHub();
 
-        const grad = ctx.createLinearGradient(tailX, tailY, r.x, r.y);
-        grad.addColorStop(0, "rgba(255, 160, 210, 0)");
-        grad.addColorStop(1, r.color);
+                isAboutEditing = false;
+                document.getElementById('aboutEditPanel').classList.remove('active');
+                const btn = document.getElementById('editAboutBtn');
+                btn.innerHTML = '🔒 Ma’lumotlarni tahrirlash';
+                btn.classList.remove('save-btn');
+            }
+        }
 
-        ctx.globalAlpha = Math.max(0, Math.min(1, r.life));
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = r.width;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(tailX, tailY);
-        ctx.lineTo(r.x, r.y);
-        ctx.stroke();
-      }
+        function enableAboutEdit() {
+            isAboutEditing = true;
+            document.getElementById('inputClassName').value = aboutData.className;
+            document.getElementById('inputClassYear').value = aboutData.classYear;
+            document.getElementById('inputSchoolTitle').value = aboutData.schoolTitle;
+            document.getElementById('inputSchoolSub').value = aboutData.schoolSub;
+            document.getElementById('inputTeacherName').value = aboutData.teacherName;
+            document.getElementById('inputTeacherRole').value = aboutData.teacherRole;
+            document.getElementById('inputAboutDesc').value = aboutData.description;
 
-      for (let i = 0; i < touchSparks.length; i++) {
-        const s = touchSparks[i];
-        const alpha = Math.max(0, Math.min(1, s.life));
-        ctx.globalAlpha = alpha * 0.42;
-        ctx.fillStyle = s.color;
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r * 2.4, 0, Math.PI * 2);
-        ctx.fill();
+            document.getElementById('aboutEditPanel').classList.add('active');
+            const btn = document.getElementById('editAboutBtn');
+            btn.innerHTML = '✅ Saqlash';
+            btn.classList.add('save-btn');
+            document.getElementById('inputClassName').focus();
+        }
 
-        ctx.globalAlpha = alpha;
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r * 0.85, 0, Math.PI * 2);
-        ctx.fill();
-      }
+        renderAboutView();
 
-      ctx.globalCompositeOperation = "source-over";
-      ctx.globalAlpha = 1;
-    }
+        // ==========================================
+        // 1. RASM VA VIDEO YUKLASH (BARCHAGA KO'RINADIGAN)
+        // ==========================================
+        function compressImageToDataURL(file, maxW = 900, quality = 0.78) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const scale = Math.min(1, maxW / img.width);
+                        const canvas = document.createElement('canvas');
+                        canvas.width = Math.round(img.width * scale);
+                        canvas.height = Math.round(img.height * scale);
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
 
-    function loop(timestamp) {
-      const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.05);
-      lastTimestamp = timestamp;
-      const nowSec = timestamp / 1000;
+        async function handleMediaUpload(event) {
+            const files = Array.from(event.target.files || []);
+            if (!files.length) return;
 
-      updateStageFlow(dt);
-      updateTouchEffects(dt);
-      updateParticles(dt, nowSec);
-      render(nowSec);
-      requestAnimationFrame(loop);
-    }
+            for (let file of files) {
+                if (file.type.startsWith('image/')) {
+                    const dataUrl = await compressImageToDataURL(file);
+                    mediaItems.unshift({ type: 'image', name: file.name, src: dataUrl });
+                } else if (file.type.startsWith('video/')) {
+                    if (file.size > 8 * 1024 * 1024) {
+                        showSyncToast("⚠️ Video 8 MB dan kichik bo‘lishi kerak!", "err");
+                        continue;
+                    }
+                    const dataUrl = await new Promise((res) => {
+                        const r = new FileReader();
+                        r.onload = (e) => res(e.target.result);
+                        r.readAsDataURL(file);
+                    });
+                    mediaItems.unshift({ type: 'video', name: file.name, src: dataUrl });
+                }
+            }
+            try { localStorage.setItem('9e_media_v2', JSON.stringify(mediaItems)); } catch (e) {}
+            renderMediaGallery();
+            event.target.value = '';
+            pushAllToGitHub();
+        }
 
-    updateCardsUI();
-    initDust();
-    initParticles();
-    resize();
-    requestAnimationFrame(loop);
-  </script>
+        // ==========================================
+        // 2. DARS JADVALI (QO'LDA INPUTLAR BILAN)
+        // ==========================================
+        const defaultScheduleData = [
+            {
+                day: "Dushanba",
+                lessons: [
+                    { subject: "Kelajak soati", teacher: "Sultonova M.D." },
+                    { subject: "Jismoniy tarbiya", teacher: "Xodjanazarov A. / Sadullayev S.S." },
+                    { subject: "Ona tili", teacher: "Fayziyeva Z.T." },
+                    { subject: "Informatika", teacher: "Abdukasimov A.M. / Karimova I.Y." },
+                    { subject: "Algebra", teacher: "Omanov Z.Y." },
+                    { subject: "Ingliz tili", teacher: "Azamjonov B.U. / Umarova G.X." }
+                ]
+            },
+            {
+                day: "Seshanba",
+                lessons: [
+                    { subject: "O‘zbekiston tarixi", teacher: "" },
+                    { subject: "Texnologiya", teacher: "Xudaykulova M.R. / O‘rozmatov M.E." },
+                    { subject: "Kimyo", teacher: "Turonova M.I." },
+                    { subject: "Jismoniy tarbiya", teacher: "Xodjanazarov A. / Sadullayev S.S." },
+                    { subject: "Biologiya", teacher: "Urisheva M.G." },
+                    { subject: "Algebra", teacher: "Omanov Z.Y." }
+                ]
+            },
+            {
+                day: "Chorshanba",
+                lessons: [
+                    { subject: "Ingliz tili", teacher: "Umarova G.X. / Azamjonov B.U." },
+                    { subject: "Algebra", teacher: "Omanov Z.Y." },
+                    { subject: "Ona tili", teacher: "Fayziyeva Z.T." },
+                    { subject: "Rus tili (n)", teacher: "Eshankulov N.X. / Karimbayev U.O." },
+                    { subject: "Adabiyot", teacher: "Fayziyeva Z.T." }
+                ]
+            },
+            {
+                day: "Payshanba",
+                lessons: [
+                    { subject: "Ona tili", teacher: "Fayziyeva Z.T." },
+                    { subject: "Davlat va huquq asoslari", teacher: "Salimbayev U.B." },
+                    { subject: "Rus tili (n)", teacher: "Eshankulov N.X. / Karimbayev U.O." },
+                    { subject: "Tarbiya", teacher: "Mirzayeva B.X." },
+                    { subject: "Geografiya", teacher: "Goyipov T.S." },
+                    { subject: "Fizika", teacher: "Sultonova M.D." }
+                ]
+            },
+            {
+                day: "Juma",
+                lessons: [
+                    { subject: "Ona tili", teacher: "Fayziyeva Z.T." },
+                    { subject: "Geometriya", teacher: "Omanov Z.Y." },
+                    { subject: "Chizmachilik", teacher: "Kasimova D.F." },
+                    { subject: "Fizika", teacher: "Sultonova M.D." },
+                    { subject: "Informatika", teacher: "Karimova I.Y. / Abdukasimov A.M." },
+                    { subject: "Kimyo", teacher: "Turonova M.I." }
+                ]
+            },
+            {
+                day: "Shanba",
+                lessons: [
+                    { subject: "Geografiya", teacher: "Goyipov T.S." },
+                    { subject: "Geometriya", teacher: "Omanov Z.Y." },
+                    { subject: "O‘zbekiston tarixi", teacher: "" },
+                    { subject: "Jahon tarixi", teacher: "Matoboyeva D.A." },
+                    { subject: "Biologiya", teacher: "Urisheva M.G." },
+                    { subject: "Ingliz tili", teacher: "Umarova G.X. / Azamjonov B.U." }
+                ]
+            }
+        ];
+
+        let scheduleData = JSON.parse(localStorage.getItem('9e_schedule_v2')) || defaultScheduleData;
+
+        function renderSchedule() {
+            const grid = document.getElementById('scheduleGrid');
+            grid.innerHTML = '';
+
+            scheduleData.forEach((dayObj, dIdx) => {
+                const card = document.createElement('div');
+                card.className = 'day-card';
+
+                if (!isScheduleEditing) {
+                    let listHtml = '<ol>';
+                    dayObj.lessons.forEach(les => {
+                        if (les.subject.trim() !== '') {
+                            listHtml += `<li><span class="lesson-title">${les.subject}</span>${les.teacher ? `<span class="lesson-info">${les.teacher}</span>` : ''}</li>`;
+                        }
+                    });
+                    listHtml += '</ol>';
+                    card.innerHTML = `<h3>${dayObj.day}</h3>${listHtml}`;
+                } else {
+                    let inputsHtml = `<h3>${dayObj.day}</h3>`;
+                    dayObj.lessons.forEach((les, lIdx) => {
+                        inputsHtml += `
+                            <div class="lesson-edit-row">
+                                <input type="text" value="${les.subject.replace(/"/g, '&quot;')}" placeholder="${lIdx + 1}-dars fani" oninput="scheduleData[${dIdx}].lessons[${lIdx}].subject = this.value">
+                                <input type="text" value="${les.teacher.replace(/"/g, '&quot;')}" placeholder="O‘qituvchi (ixtiyoriy)" oninput="scheduleData[${dIdx}].lessons[${lIdx}].teacher = this.value">
+                            </div>
+                        `;
+                    });
+                    inputsHtml += `<button class="action-btn" style="width:100%; justify-content:center; margin-top:4px;" onclick="addLessonRow(${dIdx})">➕ Dars qo‘shish</button>`;
+                    card.innerHTML = inputsHtml;
+                }
+                grid.appendChild(card);
+            });
+        }
+
+        function addLessonRow(dayIdx) {
+            scheduleData[dayIdx].lessons.push({ subject: "", teacher: "" });
+            renderSchedule();
+        }
+
+        function toggleScheduleEdit() {
+            if (!isScheduleEditing) {
+                requestPassword('schedule');
+            } else {
+                scheduleData.forEach(d => {
+                    d.lessons = d.lessons.filter(l => l.subject.trim() !== '');
+                });
+                localStorage.setItem('9e_schedule_v2', JSON.stringify(scheduleData));
+                pushAllToGitHub();
+                isScheduleEditing = false;
+                const btn = document.getElementById('editScheduleBtn');
+                btn.innerHTML = '🔒 Jadvalni tahrirlash';
+                btn.classList.remove('save-btn');
+                renderSchedule();
+            }
+        }
+
+        function enableScheduleEdit() {
+            isScheduleEditing = true;
+            const btn = document.getElementById('editScheduleBtn');
+            btn.innerHTML = '✅ Saqlash';
+            btn.classList.add('save-btn');
+            renderSchedule();
+        }
+
+        renderSchedule();
+
+        // ==========================================
+        // 3. O'QUVCHILAR RO'YXATI (QO'LDA INPUTLAR BILAN)
+        // ==========================================
+        const defaultStudents = [
+            "1-o‘quvchi (Ism Familiya)",
+            "2-o‘quvchi (Ism Familiya)",
+            "3-o‘quvchi (Ism Familiya)",
+            "4-o‘quvchi (Ism Familiya)"
+        ];
+
+        let students = JSON.parse(localStorage.getItem('9e_students')) || defaultStudents;
+
+        function renderStudents() {
+            const list = document.getElementById('studentList');
+            list.innerHTML = '';
+            students.forEach((name, index) => {
+                const item = document.createElement('div');
+                item.className = 'student-item';
+                if (!isStudentsEditing) {
+                    item.innerHTML = `
+                        <div class="avatar">${index + 1}</div>
+                        <div class="student-name">${name}</div>
+                    `;
+                } else {
+                    item.innerHTML = `
+                        <div class="avatar">${index + 1}</div>
+                        <input type="text" class="student-edit-input" value="${name.replace(/"/g, '&quot;')}" oninput="students[${index}] = this.value">
+                        <button class="del-btn" onclick="deleteStudent(${index})" title="O‘chirish">×</button>
+                    `;
+                }
+                list.appendChild(item);
+            });
+        }
+
+        function toggleStudentsEdit() {
+            if (!isStudentsEditing) {
+                requestPassword('students');
+            } else {
+                students = students.map(s => s.trim()).filter(s => s !== '');
+                localStorage.setItem('9e_students', JSON.stringify(students));
+                pushAllToGitHub();
+                isStudentsEditing = false;
+                document.getElementById('addStudentBox').classList.remove('active');
+                const btn = document.getElementById('editStudentsBtn');
+                btn.innerHTML = '🔒 Ismlarni tahrirlash';
+                btn.classList.remove('save-btn');
+                renderStudents();
+            }
+        }
+
+        function enableStudentsEdit() {
+            isStudentsEditing = true;
+            document.getElementById('addStudentBox').classList.add('active');
+            const btn = document.getElementById('editStudentsBtn');
+            btn.innerHTML = '✅ Saqlash';
+            btn.classList.add('save-btn');
+            renderStudents();
+        }
+
+        function addStudent() {
+            const input = document.getElementById('newStudentInput');
+            const name = input.value.trim();
+            if (name) {
+                students.push(name);
+                localStorage.setItem('9e_students', JSON.stringify(students));
+                input.value = '';
+                renderStudents();
+            }
+        }
+
+        function deleteStudent(index) {
+            students.splice(index, 1);
+            localStorage.setItem('9e_students', JSON.stringify(students));
+            renderStudents();
+        }
+
+        renderStudents();
+
+        // ==========================================
+        // 4. E'LONLAR BO'LIMI (QO'LDA INPUTLAR BILAN)
+        // ==========================================
+        const defaultNews = [
+            {
+                date: "2026-yil, Dekabr",
+                title: "Yangi yil tadbiriga tayyorgarlik!",
+                text: "Barcha sinfdoshlarimizni maktab tadbirida faol qatnashishga chorlaymiz."
+            }
+        ];
+
+        let newsItems = JSON.parse(localStorage.getItem('9e_news')) || defaultNews;
+
+        function renderNews() {
+            const list = document.getElementById('newsList');
+            list.innerHTML = '';
+            newsItems.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'news-item';
+                if (!isNewsEditing) {
+                    div.innerHTML = `
+                        <div class="news-content">
+                            <span class="news-date">${item.date}</span>
+                            <h3>${item.title}</h3>
+                            <p>${item.text}</p>
+                        </div>
+                    `;
+                } else {
+                    div.innerHTML = `
+                        <div class="news-content">
+                            <input type="text" value="${item.date.replace(/"/g, '&quot;')}" placeholder="Sana" oninput="newsItems[${index}].date = this.value">
+                            <input type="text" value="${item.title.replace(/"/g, '&quot;')}" placeholder="Sarlavha" oninput="newsItems[${index}].title = this.value">
+                            <textarea rows="2" placeholder="Matn" oninput="newsItems[${index}].text = this.value">${item.text}</textarea>
+                        </div>
+                        <button class="del-btn" onclick="deleteNews(${index})" title="O‘chirish">×</button>
+                    `;
+                }
+                list.appendChild(div);
+            });
+        }
+
+        function toggleNewsEdit() {
+            if (!isNewsEditing) {
+                requestPassword('news');
+            } else {
+                newsItems = newsItems.filter(n => n.title.trim() !== '' || n.text.trim() !== '');
+                localStorage.setItem('9e_news', JSON.stringify(newsItems));
+                pushAllToGitHub();
+                isNewsEditing = false;
+                document.getElementById('addNewsBox').classList.remove('active');
+                const btn = document.getElementById('editNewsBtn');
+                btn.innerHTML = '🔒 E’lonlarni tahrirlash';
+                btn.classList.remove('save-btn');
+                renderNews();
+            }
+        }
+
+        function enableNewsEdit() {
+            isNewsEditing = true;
+            document.getElementById('addNewsBox').classList.add('active');
+            const btn = document.getElementById('editNewsBtn');
+            btn.innerHTML = '✅ Saqlash';
+            btn.classList.add('save-btn');
+            renderNews();
+        }
+
+        function addNews() {
+            const dateInput = document.getElementById('newNewsDate');
+            const titleInput = document.getElementById('newNewsTitle');
+            const textInput = document.getElementById('newNewsText');
+
+            const date = dateInput.value.trim() || "2026-yil";
+            const title = titleInput.value.trim();
+            const text = textInput.value.trim();
+
+            if (title && text) {
+                newsItems.unshift({ date, title, text });
+                localStorage.setItem('9e_news', JSON.stringify(newsItems));
+                dateInput.value = '';
+                titleInput.value = '';
+                textInput.value = '';
+                renderNews();
+            }
+        }
+
+        function deleteNews(index) {
+            newsItems.splice(index, 1);
+            localStorage.setItem('9e_news', JSON.stringify(newsItems));
+            renderNews();
+        }
+
+        renderNews();
+
+        // ==========================================
+        // 5. ORQA FON EFFEKTI
+        // ==========================================
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const particleCount = window.innerWidth < 600 ? 25 : 45;
+        for (let i = 0; i < particleCount; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: Math.random() * 2.5 + 1,
+                dx: (Math.random() - 0.5) * 0.6,
+                dy: (Math.random() - 0.5) * 0.6
+            });
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particles.length; i++) {
+                let p = particles[i];
+                p.x += p.dx;
+                p.y += p.dy;
+
+                if (p.x < 0 || p.x > canvas.width) p.dx *= -1;
+                if (p.y < 0 || p.y > canvas.height) p.dy *= -1;
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(37, 99, 235, 0.25)';
+                ctx.fill();
+
+                for (let j = i + 1; j < particles.length; j++) {
+                    let p2 = particles[j];
+                    let dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+                    if (dist < 110) {
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(p2.x, p2.y);
+                        ctx.strokeStyle = `rgba(37, 99, 235, ${0.12 * (1 - dist / 110)})`;
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animateParticles);
+        }
+
+        // ==========================================
+        // GITHUB BAZA SINXRONIZATSIYASI (BARCHA UCHUN)
+        // ==========================================
+        let mediaItems = JSON.parse(localStorage.getItem('9e_media_v2')) || [];
+
+        function showSyncToast(msg, type = 'ok') {
+            const toast = document.getElementById('syncToast');
+            toast.innerText = msg;
+            toast.className = 'sync-toast show ' + type;
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 4500);
+        }
+
+        function getAutoRepoConfig() {
+            const saved = JSON.parse(localStorage.getItem('9e_github_cfg') || '{}');
+            const host = window.location.hostname;
+            const pathParts = window.location.pathname.split('/').filter(Boolean);
+            const autoOwner = host.endsWith('.github.io') ? host.replace('.github.io', '') : 'sardorgaybullayev000-stack';
+            const autoRepo = pathParts.length > 0 ? pathParts[0] : 'sinf-9E';
+            return {
+                owner: saved.owner || autoOwner,
+                repo: saved.repo || autoRepo,
+                branch: saved.branch || 'main',
+                token: saved.token || ''
+            };
+        }
+
+        function openDbModal() {
+            const cfg = getAutoRepoConfig();
+            document.getElementById('dbOwner').value = cfg.owner;
+            document.getElementById('dbRepo').value = cfg.repo;
+            document.getElementById('dbBranch').value = cfg.branch;
+            document.getElementById('dbToken').value = cfg.token;
+            document.getElementById('oldPinInput').value = '';
+            document.getElementById('newPinInput').value = '';
+            document.getElementById('confirmNewPinInput').value = '';
+            const errEl = document.getElementById('pinChangeError');
+            if (errEl) { errEl.style.display = 'none'; errEl.innerText = ''; }
+            document.getElementById('dbModal').classList.add('active');
+        }
+
+        function showPinChangeErr(msg) {
+            const errEl = document.getElementById('pinChangeError');
+            errEl.innerText = msg;
+            errEl.style.display = 'block';
+        }
+
+        function changeAdminPassword() {
+            const oldPin = document.getElementById('oldPinInput').value.trim();
+            const newPin = document.getElementById('newPinInput').value.trim();
+            const confirmPin = document.getElementById('confirmNewPinInput').value.trim();
+            const currentPin = getSecretCode();
+
+            if (!oldPin) {
+                showPinChangeErr("❌ Avval eski parolni kiriting!");
+                return;
+            }
+            if (oldPin !== currentPin) {
+                showPinChangeErr("❌ Eski parol noto‘g‘ri! Parol o‘zgartirilmadi.");
+                return;
+            }
+            if (!newPin || newPin.length < 4) {
+                showPinChangeErr("❌ Yangi parol kamida 4 ta belgidan iborat bo‘lishi kerak!");
+                return;
+            }
+            if (newPin !== confirmPin) {
+                showPinChangeErr("❌ Yangi parol va tasdiqlash paroli bir xil emas!");
+                return;
+            }
+            if (newPin === currentPin) {
+                showPinChangeErr("⚠️ Yangi parol eski paroldan farq qilishi kerak!");
+                return;
+            }
+
+            setSecretCode(newPin);
+            document.getElementById('oldPinInput').value = '';
+            document.getElementById('newPinInput').value = '';
+            document.getElementById('confirmNewPinInput').value = '';
+            document.getElementById('pinChangeError').style.display = 'none';
+            showSyncToast("✅ Admin paroli muvaffaqiyatli o‘zgartirildi!", "ok");
+            pushAllToGitHub();
+        }
+
+        function closeDbModal() {
+            document.getElementById('dbModal').classList.remove('active');
+        }
+
+        function saveDbConfig() {
+            const cfg = {
+                owner: document.getElementById('dbOwner').value.trim(),
+                repo: document.getElementById('dbRepo').value.trim(),
+                branch: document.getElementById('dbBranch').value.trim() || 'main',
+                token: document.getElementById('dbToken').value.trim()
+            };
+            if (!cfg.owner || !cfg.repo || !cfg.token) {
+                showSyncToast("❌ Barcha maydonlarni (Token bilan) to‘ldiring!", "err");
+                return;
+            }
+            localStorage.setItem('9e_github_cfg', JSON.stringify(cfg));
+            closeDbModal();
+            showSyncToast("✅ Baza sozlamasi saqlandi! Endi har bir «✅ Saqlash» barchaga ko‘rinadi.", "ok");
+            pushAllToGitHub();
+        }
+
+        function renderMediaGallery() {
+            const grid = document.getElementById('mediaGrid');
+            const emptyBox = document.getElementById('emptyGallery');
+            grid.innerHTML = '';
+            if (!mediaItems || mediaItems.length === 0) {
+                if (emptyBox) emptyBox.style.display = 'block';
+                return;
+            }
+            if (emptyBox) emptyBox.style.display = 'none';
+            mediaItems.forEach((m, idx) => {
+                const card = document.createElement('div');
+                card.className = 'media-card';
+                if (m.type === 'video') {
+                    card.innerHTML = `
+                        <video controls playsinline>
+                            <source src="${m.src}">
+                        </video>
+                        <div class="media-caption" style="display:flex;justify-content:space-between;align-items:center;">
+                            <span>🎥 ${m.name}</span>
+                            <button class="del-btn" onclick="deleteMediaItem(${idx})" title="O‘chirish">×</button>
+                        </div>
+                    `;
+                } else {
+                    card.innerHTML = `
+                        <img src="${m.src}" alt="${m.name}">
+                        <div class="media-caption" style="display:flex;justify-content:space-between;align-items:center;">
+                            <span>📸 ${m.name}</span>
+                            <button class="del-btn" onclick="deleteMediaItem(${idx})" title="O‘chirish">×</button>
+                        </div>
+                    `;
+                }
+                grid.appendChild(card);
+            });
+        }
+
+        function deleteMediaItem(idx) {
+            requestPassword('del_media_' + idx);
+        }
+
+        async function pushAllToGitHub() {
+            const cfg = getAutoRepoConfig();
+            if (!cfg.token) {
+                showSyncToast("⚠️ Boshqalarga ham ko‘rinishi uchun tepada «⚙️ Baza sozlamasi»ni ulang!", "err");
+                return;
+            }
+            showSyncToast("⏳ Barcha foydalanuvchilar uchun saqlanmoqda...", "ok");
+            const payload = {
+                aboutData,
+                scheduleData,
+                students,
+                newsItems,
+                mediaItems,
+                adminPin: getSecretCode(),
+                updatedAt: new Date().toISOString()
+            };
+            const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/data.json`;
+            try {
+                let sha = null;
+                const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(cfg.branch)}`, {
+                    headers: {
+                        'Authorization': `Bearer ${cfg.token}`,
+                        'Accept': 'application/vnd.github+json'
+                    }
+                });
+                if (getRes.ok) {
+                    const existing = await getRes.json();
+                    sha = existing.sha;
+                }
+                const jsonStr = JSON.stringify(payload, null, 2);
+                const base64Content = btoa(unescape(encodeURIComponent(jsonStr)));
+                const putRes = await fetch(apiUrl, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${cfg.token}`,
+                        'Accept': 'application/vnd.github+json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        message: "Update 9-E class site data",
+                        content: base64Content,
+                        branch: cfg.branch,
+                        ...(sha ? { sha } : {})
+                    })
+                });
+                if (putRes.ok) {
+                    showSyncToast("✅ Butunlay saqlandi! Endi saytga kirgan har bir kishi o‘zgarishni ko‘radi.", "ok");
+                } else {
+                    const errData = await putRes.json().catch(() => ({}));
+                    showSyncToast("❌ GitHub xatosi: " + (errData.message || "Token yoki Repo nomini tekshiring"), "err");
+                }
+            } catch (e) {
+                showSyncToast("❌ Internet yoki GitHub ulanishida xatolik yuz berdi.", "err");
+            }
+        }
+
+        async function loadSharedDataFromGitHub() {
+            try {
+                const res = await fetch(`./data.json?t=${Date.now()}`, { cache: 'no-store' });
+                if (!res.ok) return;
+                const data = await res.json();
+                if (data.aboutData) {
+                    aboutData = data.aboutData;
+                    localStorage.setItem('9e_about_v2', JSON.stringify(aboutData));
+                    renderAboutView();
+                }
+                if (Array.isArray(data.scheduleData)) {
+                    scheduleData = data.scheduleData;
+                    localStorage.setItem('9e_schedule_v2', JSON.stringify(scheduleData));
+                    renderSchedule();
+                }
+                if (Array.isArray(data.students)) {
+                    students = data.students;
+                    localStorage.setItem('9e_students', JSON.stringify(students));
+                    renderStudents();
+                }
+                if (Array.isArray(data.newsItems)) {
+                    newsItems = data.newsItems;
+                    localStorage.setItem('9e_news', JSON.stringify(newsItems));
+                    renderNews();
+                }
+                if (Array.isArray(data.mediaItems)) {
+                    mediaItems = data.mediaItems;
+                    localStorage.setItem('9e_media_v2', JSON.stringify(mediaItems));
+                    renderMediaGallery();
+                }
+                if (typeof data.adminPin === 'string' && data.adminPin.trim() !== '') {
+                    setSecretCode(data.adminPin.trim());
+                }
+            } catch (e) {
+                // data.json hali yaratilmagan bo'lsa lokal ma'lumot qoladi
+            }
+        }
+
+        renderMediaGallery();
+        loadSharedDataFromGitHub();
+        animateParticles();
+    </script>
+
 </body>
 </html>
